@@ -89,21 +89,21 @@ The `duit` crate follows the uv layout: a library plus `src/bin/duit.rs`. The bi
   first short option, and the rest of the name is parsed as more short options. Started as `-ncdu`,
   the way a login shell names its program, ncdu sets `-c` and then stops with
   `Unrecognized option '-d'.` while duit skips the first argument with `skip(1)` and runs the scan.
-- **System calls: `rustix`.** Safe `openat`, `statat`, `fstatfs`, and directory iteration. The scan
-  needs no `unsafe`, except for the one call of the next decision.
+- **System calls: `rustix`.** Safe `openat`, `statat`, `fstatfs`, and directory iteration. System
+  calls need no `unsafe`, except for the one call of the next decision.
 - **Directory reads on Apple platforms: `getattrlistbulk`.** It returns the names and the attributes
   of many entries in one system call, where `readdir` needs an `fstatat` for each entry, which is
   where a scan spends its time (M8). rustix does not wrap it, so `crates/duit-scan/src/directory.rs`
-  calls `libc::getattrlistbulk`, the only `unsafe` code of the scan, and parses the buffer in safe
-  code. The entries come in the order of `readdir`, so the exports stay the same. Only a regular
-  file and a symlink take their `stat` from it. A directory is listed with its own attributes, where
-  `fstatat` reports those of what is on top of it: the root of a mounted filesystem, the target of a
-  firmlink such as `/usr/local`, or a grafted disk image, which no attribute tells apart. So a
-  directory gets an `fstatat`, as do the other file types, an entry with an error or without one of
-  the attributes, and an entry with the data vault flag, for which `fstatat` fails. If the first
-  read of a directory fails, for example on a filesystem without the call or in a directory that can
-  be read but not searched, the directory is read with `readdir`. Other platforms read with
-  `readdir` and `fstatat`.
+  calls `libc::getattrlistbulk`, the only `unsafe` system call of the scan, and parses the buffer in
+  safe code. The entries come in the order of `readdir`, so the exports stay the same. Only a
+  regular file and a symlink take their `stat` from it. A directory is listed with its own
+  attributes, where `fstatat` reports those of what is on top of it: the root of a mounted
+  filesystem, the target of a firmlink such as `/usr/local`, or a grafted disk image, which no
+  attribute tells apart. So a directory gets an `fstatat`, as do the other file types, an entry with
+  an error or without one of the attributes, and an entry with the data vault flag, for which
+  `fstatat` fails. If the first read of a directory fails, for example on a filesystem without the
+  call or in a directory that can be read but not searched, the directory is read with `readdir`.
+  Other platforms read with `readdir` and `fstatat`.
 - **Exclude patterns: `libc::fnmatch` behind one wrapper.** ncdu calls libc `fnmatch`. Any
   reimplementation risks different matches.
 - **JSON: a hand-written streaming reader and writer.** ncdu writes non-UTF-8 name bytes raw, so

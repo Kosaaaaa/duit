@@ -447,7 +447,7 @@ fn several_reads() {
             stat.extended.mtime,
         )
     };
-    let mut expected = fs::read_dir(&fixture.root)
+    let expected = fs::read_dir(&fixture.root)
         .expect("directory is read")
         .map(|entry| {
             let entry = entry.expect("entry is read");
@@ -465,14 +465,12 @@ fn several_reads() {
             )
         })
         .collect::<Vec<_>>();
-    expected.sort();
 
-    let mut recorded = record(&fixture, ScanOptions::default(), &[])
+    let recorded = record(&fixture, ScanOptions::default(), &[])
         .stats
         .iter()
         .map(|(name, stat)| (name.clone(), fields(stat)))
         .collect::<Vec<_>>();
-    recorded.sort();
     assert_eq!(recorded.len(), 1_001);
     assert_eq!(recorded, expected);
 }

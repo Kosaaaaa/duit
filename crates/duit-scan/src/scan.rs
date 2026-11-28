@@ -177,6 +177,10 @@ pub(crate) enum Entry<'a> {
     },
 }
 
+/// What the entry `name` of the directory `parent` is reported as. `stat` is the [`Stat`] of the
+/// entry and whether it is a symlink, when the directory listing returned them, so that no
+/// `fstatat` is needed. A directory is opened only if an option needs to look inside it, so that
+/// a scan with threads does not keep one open for each directory that waits.
 pub(crate) fn classify<'a>(
     parent: BorrowedFd<'_>,
     device: u64,
@@ -302,8 +306,8 @@ pub(crate) struct RawStat {
 
 const S_IFMT: u64 = 0o170_000;
 const S_IFDIR: u64 = 0o040_000;
-const S_IFREG: u64 = 0o100_000;
-const S_IFLNK: u64 = 0o120_000;
+pub(crate) const S_IFREG: u64 = 0o100_000;
+pub(crate) const S_IFLNK: u64 = 0o120_000;
 
 pub(crate) fn reported(raw: &RawStat) -> (Stat, bool) {
     let file_type = raw.mode & S_IFMT;

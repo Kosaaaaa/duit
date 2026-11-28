@@ -58,18 +58,6 @@ impl Directory {
     }
 
     pub(crate) fn read(&mut self) -> Option<io::Result<Listed>> {
-        #[cfg(target_vendor = "apple")]
-        if let Source::Bulk(bulk) = &mut self.0 {
-            match bulk.next() {
-                bulk::Next::Entry(listed) => return Some(Ok(listed)),
-                bulk::Next::End => return None,
-                bulk::Next::Failed(error) => return Some(Err(error)),
-                bulk::Next::FirstReadFailed => match bulk.entries() {
-                    Ok(entries) => self.0 = Source::Entries(entries),
-                    Err(error) => return Some(Err(error)),
-                },
-            }
-        }
         match &mut self.0 {
             Source::Entries(entries) => entries.read().map(|entry| {
                 entry.map_err(io::Error::from).map(|entry| Listed {
@@ -78,7 +66,18 @@ impl Directory {
                 })
             }),
             #[cfg(target_vendor = "apple")]
-            Source::Bulk(_) => None,
+            Source::Bulk(bulk) => match bulk.next() {
+                bulk::Next::Entry(listed) => Some(Ok(listed)),
+                bulk::Next::End => None,
+                bulk::Next::Failed(error) => Some(Err(error)),
+                bulk::Next::FirstReadFailed => match bulk.entries() {
+                    Ok(entries) => {
+                        self.0 = Source::Entries(entries);
+                        self.read()
+                    }
+                    Err(error) => Some(Err(error)),
+                },
+            },
         }
     }
 }
@@ -92,7 +91,7 @@ mod bulk {
     use rustix::fs::{Dir, SeekFrom, seek};
 
     use super::{Listed, Name};
-    use crate::scan::{RawStat, reported};
+    use crate::scan::{RawStat, S_IFLNK, S_IFREG, reported};
 
     /// `ATTR_CMN_ERROR` of `<sys/attr.h>`, which the `libc` crate does not define.
     const ATTR_CMN_ERROR: u32 = 0x2000_0000;
@@ -117,10 +116,11 @@ mod bulk {
     const VREG: u32 = 1;
     const VLNK: u32 = 5;
 
+    /// The flag in `<sys/stat.h>` of an entry in a data vault. Such an entry gets an `fstatat`,
+    /// which fails, so it is reported with a read error, as when the directory is read with
+    /// `readdir`.
     const UF_DATAVAULT: u32 = 0x0000_0080;
 
-    const S_IFREG: u32 = 0o100_000;
-    const S_IFLNK: u32 = 0o120_000;
     const PERMISSIONS: u32 = 0o7777;
 
     const FIRST_SIZE: usize = 2048;
@@ -354,7 +354,7 @@ mod bulk {
             && let Some(size) = size
         {
             Some(reported(&RawStat {
-                mode: (file_type | (permissions & PERMISSIONS)).into(),
+                mode: file_type | u64::from(permissions & PERMISSIONS),
                 link_count: link_count.into(),
                 blocks: non_negative(allocated).div_ceil(512),
                 size: non_negative(size),
@@ -375,5 +375,122 @@ mod bulk {
 
     fn non_negative(bits: u64) -> u64 {
         u64::try_from(bits.cast_signed()).unwrap_or(0)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use std::ffi::CString;
+        use std::fs::File;
+        use std::io;
+        use std::os::fd::OwnedFd;
+
+        use super::{Bulk, COMMON, FILE, Next, Reads, UF_DATAVAULT, VREG, parse};
+
+        const NAME: &[u8] = b"file\0\0\0\0";
+
+        /// The offset of the name field: after the length, the five attribute groups, and the
+        /// error.
+        const NAME_FIELD: usize = 28;
+
+        /// An entry of a regular file, laid out as `getattrlistbulk` returns it.
+        fn entry(error: u32, flags: u32) -> Vec<u8> {
+            let mut fields = Vec::new();
+            // The device and the object type.
+            for field in [1_u32, VREG] {
+                fields.extend(field.to_ne_bytes());
+            }
+            // The seconds and the nanoseconds of the modification time.
+            for field in [1_700_000_000_u64, 0] {
+                fields.extend(field.to_ne_bytes());
+            }
+            // The owner, the group, the permissions, and the flags.
+            for field in [501_u32, 20, 0o644, flags] {
+                fields.extend(field.to_ne_bytes());
+            }
+            // The inode, the link count, the allocated size, and the apparent size.
+            fields.extend(2_u64.to_ne_bytes());
+            fields.extend(1_u32.to_ne_bytes());
+            for field in [4096_u64, 10] {
+                fields.extend(field.to_ne_bytes());
+            }
+            let size = |length: usize| u32::try_from(length).unwrap_or(u32::MAX);
+            let name_offset = size(8 + fields.len());
+            let length = size(NAME_FIELD + 8 + fields.len() + NAME.len());
+            let mut entry = Vec::new();
+            // The name length counts the terminating zero byte.
+            for field in [length, COMMON, 0, 0, FILE, 0, error, name_offset, 5] {
+                entry.extend(field.to_ne_bytes());
+            }
+            entry.extend(fields);
+            entry.extend(NAME);
+            entry
+        }
+
+        fn set(entry: &mut [u8], offset: usize, value: u32) {
+            entry[offset..offset + 4].copy_from_slice(&value.to_ne_bytes());
+        }
+
+        /// The name and the apparent size and the blocks of a parsed entry.
+        fn parsed(entry: &[u8]) -> Option<(CString, Option<(u64, u64)>)> {
+            parse(entry).map(|listed| {
+                let stat = listed.stat.map(|(stat, _)| (stat.size, stat.blocks));
+                (listed.name().to_owned(), stat)
+            })
+        }
+
+        #[test]
+        fn parse_entry() {
+            assert_eq!(parsed(&entry(0, 0)), Some((c"file".into(), Some((10, 8)))));
+            assert_eq!(parsed(&entry(1, 0)), Some((c"file".into(), None)));
+            assert_eq!(
+                parsed(&entry(0, UF_DATAVAULT)),
+                Some((c"file".into(), None))
+            );
+        }
+
+        #[test]
+        fn parse_malformed() {
+            let mut without_name = entry(0, 0);
+            set(&mut without_name, 4, COMMON & !libc::ATTR_CMN_NAME);
+            assert_eq!(parsed(&without_name), None);
+
+            let mut name_outside = entry(0, 0);
+            set(&mut name_outside, NAME_FIELD, u32::MAX);
+            assert_eq!(parsed(&name_outside), None);
+
+            let unterminated = entry(0, 0);
+            assert_eq!(parsed(&unterminated[..unterminated.len() - 4]), None);
+
+            // A name offset of 0 points at its own zero bytes: an empty name, which leaves the
+            // fields after it to be cut.
+            let mut truncated = entry(0, 0);
+            set(&mut truncated, NAME_FIELD, 0);
+            assert_eq!(parsed(&truncated), Some((c"".into(), Some((10, 8)))));
+            assert_eq!(parsed(&truncated[..truncated.len() - NAME.len() - 1]), None);
+        }
+
+        #[test]
+        fn next_malformed() -> io::Result<()> {
+            let valid = entry(0, 0);
+            for length in [0, valid.len() + 1] {
+                let mut entry = valid.clone();
+                set(&mut entry, 0, u32::try_from(length).unwrap_or(u32::MAX));
+                let mut bulk = Bulk::new(OwnedFd::from(File::open(".")?));
+                bulk.buffer = entry;
+                bulk.unread = 1;
+                bulk.reads = Reads::Some;
+                let first = match bulk.next() {
+                    Next::Failed(error) => Some(error.kind()),
+                    Next::Entry(_) | Next::End | Next::FirstReadFailed => None,
+                };
+                assert_eq!(first, Some(io::ErrorKind::InvalidData), "{length}");
+                let ended = match bulk.next() {
+                    Next::End => true,
+                    Next::Entry(_) | Next::Failed(_) | Next::FirstReadFailed => false,
+                };
+                assert!(ended, "{length}");
+            }
+            Ok(())
+        }
     }
 }

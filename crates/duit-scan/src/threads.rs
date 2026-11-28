@@ -7,10 +7,11 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
+use duit_model::{DirectoryPath, Sink, Special, Stat, ThreadDirectories};
+
 use crate::directory::Directory;
 use crate::scan::{Entry, Frame, add_unreadable, classify, open_directory};
 use crate::{DirectoryPatterns, ScanError, ScanOptions};
-use duit_model::{DirectoryPath, Sink, Special, Stat, ThreadDirectories};
 
 const LISTINGS_MAX: usize = 16;
 
