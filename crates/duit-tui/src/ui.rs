@@ -108,46 +108,50 @@ const fn next_unit_threshold(unit: u64) -> u64 {
 pub(crate) struct FmtSize {
     pub number: String,
     pub unit: &'static str,
+    /// The style of `number`, which grows brighter with the unit: [`Style::NumSmall`] up to
+    /// kilobytes, [`Style::Num`] for megabytes, and [`Style::NumLarge`] from gigabytes up.
+    pub style: Style,
 }
 
 impl FmtSize {
     pub(crate) fn new(value: u64, si: bool) -> Self {
-        let (unit, multiplier, divisor) = if si {
+        let (unit, multiplier, divisor, style) = if si {
             if value < 1000 {
-                ("  B", 10, 1)
+                ("  B", 10, 1, Style::NumSmall)
             } else if value < next_unit_threshold(KB) {
-                (" kB", 1, 100)
+                (" kB", 1, 100, Style::NumSmall)
             } else if value < next_unit_threshold(MB) {
-                (" MB", 1, 100_000)
+                (" MB", 1, 100_000, Style::Num)
             } else if value < next_unit_threshold(GB) {
-                (" GB", 1, 100_000_000)
+                (" GB", 1, 100_000_000, Style::NumLarge)
             } else if value < next_unit_threshold(TB) {
-                (" TB", 1, 100_000_000_000)
+                (" TB", 1, 100_000_000_000, Style::NumLarge)
             } else if value < next_unit_threshold(PB) {
-                (" PB", 1, 100_000_000_000_000)
+                (" PB", 1, 100_000_000_000_000, Style::NumLarge)
             } else {
-                (" EB", 1, 100_000_000_000_000_000)
+                (" EB", 1, 100_000_000_000_000_000, Style::NumLarge)
             }
         } else {
             if value < 1000 {
-                ("   B", 10, 1)
+                ("   B", 10, 1, Style::NumSmall)
             } else if value < next_unit_threshold(KIB) {
-                (" KiB", 10, KIB)
+                (" KiB", 10, KIB, Style::NumSmall)
             } else if value < next_unit_threshold(MIB) {
-                (" MiB", 10, MIB)
+                (" MiB", 10, MIB, Style::Num)
             } else if value < next_unit_threshold(GIB) {
-                (" GiB", 10, GIB)
+                (" GiB", 10, GIB, Style::NumLarge)
             } else if value < next_unit_threshold(TIB) {
-                (" TiB", 10, TIB)
+                (" TiB", 10, TIB, Style::NumLarge)
             } else if value < next_unit_threshold(PIB) {
-                (" PiB", 10, PIB)
+                (" PiB", 10, PIB, Style::NumLarge)
             } else {
-                (" EiB", 1, (1 << 60) / 10)
+                (" EiB", 1, (1 << 60) / 10, Style::NumLarge)
             }
         };
         Self {
             number: fmt5dec((value * multiplier).saturating_add(divisor / 2) / divisor),
             unit,
+            style,
         }
     }
 }
@@ -171,12 +175,24 @@ pub(crate) enum Style {
     Num,
     NumHd,
     NumSel,
+    NumSmall,
+    NumSmallHd,
+    NumSmallSel,
+    NumLarge,
+    NumLargeHd,
+    NumLargeSel,
+    Dim,
+    DimSel,
     Key,
     KeyHd,
     Dir,
     DirSel,
     Flag,
     FlagSel,
+    FlagExcluded,
+    FlagExcludedSel,
+    FlagLink,
+    FlagLinkSel,
     Graph,
     GraphSel,
 }
@@ -236,9 +252,23 @@ const SELECTED: Color = Color::Indexed(239);
 const TITLE: Color = Color::Indexed(117);
 const FRAME: Color = Color::Indexed(244);
 const NUMBER: Color = Color::Indexed(222);
+/// A size below a megabyte, dimmer than [`NUMBER`] and brighter than [`DIM`].
+const NUMBER_SMALL: Color = Color::Indexed(144);
+/// [`NUMBER_SMALL`] on the selected row and on the bars, lighter so that it reads on their
+/// backgrounds and stays brighter than [`DIM_SELECTED`].
+const NUMBER_SMALL_LIGHT: Color = Color::Indexed(187);
+/// A size of a gigabyte or more.
+const NUMBER_LARGE: Color = Color::Indexed(215);
+/// Text that is less important than its row: an item count, a time, the `e` and `@` flags, and
+/// the name of an excluded entry.
+const DIM: Color = Color::Indexed(245);
+/// [`DIM`] on the selected row, lighter so that it reads on its background.
+const DIM_SELECTED: Color = Color::Indexed(249);
 const KEY: Color = Color::Indexed(214);
 const DIRECTORY: Color = Color::Indexed(75);
 const FLAG: Color = Color::Indexed(203);
+const FLAG_EXCLUDED: Color = Color::Indexed(173);
+const FLAG_LINK: Color = Color::Indexed(141);
 const GRAPH: Color = Color::Indexed(170);
 
 impl Style {
@@ -274,12 +304,24 @@ impl Style {
             Self::Num => StyleDef::on_screen(PLAIN, NUMBER, BOLD),
             Self::NumHd => StyleDef::on(PLAIN_REVERSE, NUMBER, BAR, BOLD),
             Self::NumSel => StyleDef::on(PLAIN_REVERSE, NUMBER, SELECTED, BOLD),
+            Self::NumSmall => StyleDef::on_screen(PLAIN, NUMBER_SMALL, NONE),
+            Self::NumSmallHd => StyleDef::on(PLAIN_REVERSE, NUMBER_SMALL_LIGHT, BAR, NONE),
+            Self::NumSmallSel => StyleDef::on(PLAIN_REVERSE, NUMBER_SMALL_LIGHT, SELECTED, NONE),
+            Self::NumLarge => StyleDef::on_screen(PLAIN, NUMBER_LARGE, BOLD),
+            Self::NumLargeHd => StyleDef::on(PLAIN_REVERSE, NUMBER_LARGE, BAR, BOLD),
+            Self::NumLargeSel => StyleDef::on(PLAIN_REVERSE, NUMBER_LARGE, SELECTED, BOLD),
+            Self::Dim => StyleDef::on_screen(PLAIN, DIM, NONE),
+            Self::DimSel => StyleDef::on(PLAIN_REVERSE, DIM_SELECTED, SELECTED, NONE),
             Self::Key => StyleDef::on_screen(PLAIN_BOLD, KEY, BOLD),
             Self::KeyHd => StyleDef::on(PLAIN_BOLD_REVERSE, KEY, BAR, BOLD),
             Self::Dir => StyleDef::on_screen(PLAIN, DIRECTORY, BOLD),
             Self::DirSel => StyleDef::on(PLAIN_REVERSE, DIRECTORY, SELECTED, BOLD),
             Self::Flag => StyleDef::on_screen(PLAIN, FLAG, NONE),
             Self::FlagSel => StyleDef::on(PLAIN_REVERSE, FLAG, SELECTED, NONE),
+            Self::FlagExcluded => StyleDef::on_screen(PLAIN, FLAG_EXCLUDED, NONE),
+            Self::FlagExcludedSel => StyleDef::on(PLAIN_REVERSE, FLAG_EXCLUDED, SELECTED, NONE),
+            Self::FlagLink => StyleDef::on_screen(PLAIN, FLAG_LINK, NONE),
+            Self::FlagLinkSel => StyleDef::on(PLAIN_REVERSE, FLAG_LINK, SELECTED, NONE),
             Self::Graph => StyleDef::on_screen(PLAIN, GRAPH, NONE),
             Self::GraphSel => StyleDef::on(PLAIN_REVERSE, GRAPH, SELECTED, NONE),
         }
@@ -310,10 +352,17 @@ impl Bg {
             (Self::Hd, Style::Default) => Style::Hd,
             (Self::Hd, Style::Key) => Style::KeyHd,
             (Self::Hd, Style::Num) => Style::NumHd,
+            (Self::Hd, Style::NumLarge) => Style::NumLargeHd,
+            (Self::Hd, Style::NumSmall) => Style::NumSmallHd,
             (Self::Sel, Style::Default) => Style::Sel,
             (Self::Sel, Style::Num) => Style::NumSel,
+            (Self::Sel, Style::NumSmall) => Style::NumSmallSel,
+            (Self::Sel, Style::NumLarge) => Style::NumLargeSel,
+            (Self::Sel, Style::Dim) => Style::DimSel,
             (Self::Sel, Style::Dir) => Style::DirSel,
             (Self::Sel, Style::Flag) => Style::FlagSel,
+            (Self::Sel, Style::FlagExcluded) => Style::FlagExcludedSel,
+            (Self::Sel, Style::FlagLink) => Style::FlagLinkSel,
             (Self::Sel, Style::Graph) => Style::GraphSel,
             (Self::Default, style)
             | (
@@ -326,11 +375,21 @@ impl Bg {
                 | Style::Sel
                 | Style::NumHd
                 | Style::NumSel
+                | Style::NumSmallHd
+                | Style::NumSmallSel
+                | Style::NumLargeHd
+                | Style::NumLargeSel
+                | Style::Dim
+                | Style::DimSel
                 | Style::KeyHd
                 | Style::Dir
                 | Style::DirSel
                 | Style::Flag
                 | Style::FlagSel
+                | Style::FlagExcluded
+                | Style::FlagExcludedSel
+                | Style::FlagLink
+                | Style::FlagLinkSel
                 | Style::Graph
                 | Style::GraphSel),
             )
@@ -344,10 +403,17 @@ impl Bg {
                 | Style::Sel
                 | Style::NumHd
                 | Style::NumSel
+                | Style::NumSmallHd
+                | Style::NumSmallSel
+                | Style::NumLargeHd
+                | Style::NumLargeSel
+                | Style::DimSel
                 | Style::Key
                 | Style::KeyHd
                 | Style::DirSel
                 | Style::FlagSel
+                | Style::FlagExcludedSel
+                | Style::FlagLinkSel
                 | Style::GraphSel),
             ) => style,
         }
@@ -477,7 +543,7 @@ pub(crate) fn draw_size(
     bg: Bg,
 ) -> u16 {
     let size = FmtSize::new(value, si);
-    let x = draw_text(buffer, x, y, &size.number, scheme.style(bg.fg(Style::Num)));
+    let x = draw_text(buffer, x, y, &size.number, scheme.style(bg.fg(size.style)));
     draw_text(buffer, x, y, size.unit, scheme.style(bg.fg(Style::Default)))
 }
 
