@@ -215,10 +215,18 @@ pub(crate) fn spawn(
     command: &mut Command,
     controlling: bool,
 ) -> Child {
-    command
-        .current_dir(directory)
-        .arg("--ignore-config")
-        .args(arguments);
+    command.arg("--ignore-config");
+    spawn_reading_config(directory, arguments, command, controlling)
+}
+
+/// [`spawn`] without `--ignore-config`, so that duit reads its config files.
+fn spawn_reading_config(
+    directory: &Path,
+    arguments: &[&str],
+    command: &mut Command,
+    controlling: bool,
+) -> Child {
+    command.current_dir(directory).args(arguments);
     #[expect(unsafe_code)]
     // SAFETY: The closure runs in the child between `fork` and `exec`, and calls only `setsid` and
     // `ioctl`, which are async-signal-safe, and allocates nothing.
@@ -334,6 +342,145 @@ fn browse(directory: &Path, arguments: &[&str], keys: &[u8]) -> (ExitStatus, Vec
     let status = wait_exit(&mut child);
     wait_for(&receiver, &mut output, LEAVE_ALTERNATE_SCREEN);
     (status, output)
+}
+
+/// The glyphs that the browser draws in its usage bar, with `config` as the user config file.
+fn bar_glyphs(directory: &Path, config: &str, arguments: &[&str]) -> String {
+    for system in ["/etc/duit.conf", "/etc/ncdu.conf"] {
+        assert!(
+            !Path::new(system).exists(),
+            "{system} exists and changes every run, move it aside to run the config tests"
+        );
+    }
+    let path = directory.join("xdg/duit/config");
+    fs::create_dir_all(path.parent().expect("path has a parent")).expect("directory is created");
+    fs::write(path, config).expect("file is written");
+    let pty = pty();
+    let receiver = read_output(&pty);
+    let terminal = || Stdio::from(pty.terminal.try_clone().expect("terminal is duplicated"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_duit"));
+    command
+        .env_remove("HOME")
+        .env("XDG_CONFIG_HOME", directory.join("xdg"))
+        .stdin(terminal())
+        .stdout(terminal())
+        .stderr(terminal());
+    let mut child = spawn_reading_config(directory, arguments, &mut command, true);
+    let mut output = Vec::new();
+    wait_for(&receiver, &mut output, FOOTER);
+    (&pty.master).write_all(b"q").expect("key is typed");
+    assert_eq!(wait_exit(&mut child).code(), Some(0), "{arguments:?}");
+    let screen = String::from_utf8_lossy(&output);
+    ['#', '▏', '▌', '█']
+        .into_iter()
+        .filter(|glyph| screen.contains(*glyph))
+        .collect()
+}
+
+/// `--color dark` and `--color dark-bg` draw the bar with eighth blocks, unless a `--graph-style`
+/// in the config file or on the command line says otherwise, before or after `--color`.
+#[test]
+fn graph_style_color() {
+    let directory = TempDir::new().expect("temporary directory is created");
+    fs::write(
+        directory.path().join("graph.json"),
+        r#"[1,2,{"progname":"ncdu","progver":"2.9.2"},
+[{"name":"/graph","asize":0,"dsize":0},
+{"name":"large","asize":45056,"dsize":45056},
+{"name":"small","asize":512,"dsize":512}]]"#,
+    )
+    .expect("file is written");
+    let cases: [(&str, &[&str]); 14] = [
+        ("", &[]),
+        ("", &["--color", "off"]),
+        ("", &["--color", "dark"]),
+        ("", &["--color", "dark-bg"]),
+        ("", &["--color", "dark", "--graph-style", "hash"]),
+        ("", &["--graph-style", "hash", "--color", "dark"]),
+        ("", &["--graph-style", "half-block", "--color", "dark-bg"]),
+        ("", &["--color", "dark", "--color", "off"]),
+        ("--color dark\n", &[]),
+        ("--color dark\n--graph-style hash\n", &[]),
+        ("--graph-style hash\n--color dark\n", &[]),
+        ("--color dark\n", &["--graph-style", "hash"]),
+        ("--graph-style hash\n", &["--color", "dark"]),
+        ("--graph-style eighth-block\n", &["--color", "off"]),
+    ];
+    let mut rendered = String::new();
+    for (config, arguments) in cases {
+        let arguments = [&["-f", "graph.json"][..], arguments].concat();
+        let _ = writeln!(
+            rendered,
+            "$ cat xdg/duit/config\n{config}$ duit {}\n{}\n",
+            arguments.join(" "),
+            bar_glyphs(directory.path(), config, &arguments)
+        );
+    }
+    assert_snapshot!(rendered, @"
+    $ cat xdg/duit/config
+    $ duit -f graph.json
+    #
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --color off
+    #
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --color dark
+    ▏█
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --color dark-bg
+    ▏█
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --color dark --graph-style hash
+    #
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --graph-style hash --color dark
+    #
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --graph-style half-block --color dark-bg
+    █
+
+    $ cat xdg/duit/config
+    $ duit -f graph.json --color dark --color off
+    #
+
+    $ cat xdg/duit/config
+    --color dark
+    $ duit -f graph.json
+    ▏█
+
+    $ cat xdg/duit/config
+    --color dark
+    --graph-style hash
+    $ duit -f graph.json
+    #
+
+    $ cat xdg/duit/config
+    --graph-style hash
+    --color dark
+    $ duit -f graph.json
+    #
+
+    $ cat xdg/duit/config
+    --color dark
+    $ duit -f graph.json --graph-style hash
+    #
+
+    $ cat xdg/duit/config
+    --graph-style hash
+    $ duit -f graph.json --color dark
+    #
+
+    $ cat xdg/duit/config
+    --graph-style eighth-block
+    $ duit -f graph.json --color off
+    ▏█
+    ");
 }
 
 #[test]
