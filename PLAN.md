@@ -239,6 +239,16 @@ The `duit` crate follows the uv layout: a library plus `src/bin/duit.rs`. The bi
   shorter name would delete what the user did not confirm. Refreshing a directory and running
   `--delete-command` cut the path at its first NUL byte, which gives ncdu's path when that byte is
   in the last name of the path.
+- **Look: the `dark` and `dark-bg` schemes are duit's own, unlike ncdu.** `--color` keeps its three
+  values and its default, `off`, and `off` draws what ncdu draws. From M10, `dark` and `dark-bg` no
+  longer copy the `StyleAttr` table of `ui.zig`. Their colors come from the 256-color palette
+  (`Color::Indexed`), which terminals without 24-bit color draw too, so duit detects nothing about
+  the terminal. With them, some cells differ from ncdu's as well: the windows have rounded borders,
+  a long listing has a scrollbar, and the usage bar is drawn as `eighth-block` unless
+  `--graph-style` says otherwise. `dark` still draws on the background of the terminal, and
+  `dark-bg` on a background of its own. The screens, the columns, the keys, and the information are
+  ncdu's in every scheme, and no flag, option, or key is added. A look that differs from ncdu's is
+  what the user asks for with `--color`, which is the opt-in of open question 4.
 - **Panics: the terminal is restored from the panic hook.** The release profile uses
   `panic = "abort"`, so `Drop` guards do not run.
 - **Code layout: a linker order file on macOS.** `crates/duit/build.rs` passes
@@ -391,6 +401,64 @@ Done when one run of the Release workflow for a release after `0.1.1` publishes 
 the formula, and `brew install kosaaaaa/tap/duit` then installs that version with its man page.
 Done.
 
+### M10: A look of its own
+
+With `--color dark` and `--color dark-bg`, duit is more colorful and easier to read than ncdu. It
+uses what ratatui has and ncurses lacks: 256 colors, and the `Block`, `Scrollbar`, and `Clear`
+widgets, which the `ratatui` build already holds, so no dependency and no feature is added.
+
+These rules hold for every item:
+
+- `--color off` draws every cell as in `v0.2.0`. A snapshot taken with `ColorScheme::Off` never
+  changes, and a pending one is a bug in the change.
+- No flag, option, or key is added, and every screen keeps its columns, their widths, and its
+  information. An item names the cells that it moves.
+- Every color is a `Color::Indexed` in the `Style` table of `crates/duit-tui/src/ui.rs`, and no
+  other file names a color. Each style is readable in both schemes: `dark` on the background of the
+  terminal, which is taken to be dark, and `dark-bg` on its own background, in a light terminal too.
+- Color never carries information alone: a flag keeps its character, the selected row its
+  background, and the bar its length.
+- ncdu is not the oracle for a snapshot of `dark` or `dark-bg`. Such a snapshot is accepted when its
+  text is that of the `off` snapshot of the same screen, apart from the cells that its item moves,
+  and its styles are the ones that the item describes. The upstream code still decides everything
+  else.
+
+The items, in the order of their dependencies:
+
+- **Palette.** The `dark` and `dark_background` columns of `Style::definition` get indexed colors:
+  the header and footer bars, the selected row, keys, numbers, directories, and the titles and
+  frames of windows. The selected row has a muted background on which each column keeps its own
+  color. The scan progress and the delete screens use the same table and change with it. `render` in
+  `crates/duit-tui/tests/it/main.rs` prints `?` for an indexed color, so it first gets a notation
+  that tells every color of the table apart. `duit.1` describes the two schemes as they are.
+- **Rows.** A size is colored by its unit, wherever `draw_size` draws one: dim for `B` and `KiB`,
+  plain for `MiB`, and highlighted from `GiB` up, with the units of `--si` alike. A flag is colored
+  by its kind: `!` and `.` as errors, `<`, `>`, and `^` as excluded, `H` as a hard link, and `e` and
+  `@` dim. The item count and the modification time are dimmer than the size and the name, and
+  `no mtime` is dim whatever the item count, where ncdu lets the color of the count leak into it.
+  The name of an excluded entry is dim.
+- **Usage bar.** Each cell of the bar takes its color from its position: green at the left, through
+  yellow, to red at the right end, so only the largest entries of a directory reach red. With `dark`
+  or `dark-bg` and no `--graph-style`, the bar is drawn as `eighth-block`. A `--graph-style` on the
+  command line or in a config file wins, before or after `--color`. `duit.1` says so.
+- **Windows.** `Window::new` draws its frame with `Block` over `Clear`: with `BorderType::Plain` for
+  `off`, which gives the cells of today, and with `BorderType::Rounded` and a dim frame otherwise.
+  This covers every window: quit, help, info, message, delete, and scan progress.
+- **Scrollbar.** With `dark` or `dark-bg`, a listing with more rows than fit shows a `Scrollbar` in
+  its last column, and its rows are one column narrower, so a long name is shortened one column
+  earlier. A listing that fits does not change.
+- **Header and footer.** The text of both bars stays. In the header, the mode (`[readonly]`,
+  `[imported]`, `[from file]`) is a colored tag. The rule below it is drawn with `─`, the parents of
+  the path are dim, and its last name has the color of a directory. In the footer, and in the footer
+  of the loading screen, the labels are dim and the values highlighted, and the label of the size
+  that the listing shows stays bold.
+
+Done when no snapshot of `--color off` differs from `v0.2.0`, every screen of the browser, of the
+deletion, and of the scan progress has a snapshot with `dark` and one with `dark-bg`, and a manual
+checklist is complete: `dark` in a dark terminal and `dark-bg` in a dark and in a light one, at 80
+by 24 and in a wide terminal, with every text readable and the selected row, the flags, and the bar
+told apart.
+
 M1 comes first because it has no UI: its output can be compared with ncdu's by a machine from the
 first day.
 
@@ -406,7 +474,8 @@ first day.
    in `duit` check.
 3. **Invocation as `ncdu`.** Should a symlink named `ncdu` change any behavior? Proposal: no.
 4. **Defaults.** Drop-in compatibility means ncdu's defaults, including one scan thread. Better
-   defaults would need an explicit opt-in and wait until after M4.
+   defaults would need an explicit opt-in and wait until after M4. Decided for the look (M10):
+   `--color dark` and `--color dark-bg` are that opt-in, and the default stays `off`.
 
 ## License and attribution
 
