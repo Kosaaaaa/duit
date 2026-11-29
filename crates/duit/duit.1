@@ -325,13 +325,26 @@ Can also be toggled in the file browser with the 'g' key.
 Change the way that the relative size bar column is drawn.
 Recognized values are
 .Ar hash
-to draw ASCII '#' characters (default and most portable),
+to draw ASCII '#' characters (most portable),
 .Ar half\-block
 to use half-block drawing characters or
 .Ar eighth\-block
 to use eighth-block drawing characters.
 Eighth-block characters are the most precise but may not render correctly in
 all terminals.
+The default is
+.Ar hash
+with
+.Fl \-color Ar off
+and
+.Ar eighth\-block
+with
+.Fl \-color Ar dark
+or
+.Ar dark\-bg .
+This option overrides that default, before or after
+.Fl \-color
+and on the command line or in a config file.
 .It Fl \-shared\-column Ar off | shared | unique
 Set to
 .Ar off
@@ -424,6 +437,12 @@ highlighted from gigabytes up.
 Errors, excluded entries, and hard links each have a flag color of their own,
 and the other flags are dim, as are item counts, modification times, and the
 names of excluded entries.
+Each cell of the usage bar is colored by its position, from green at the left
+through yellow to red at the right end, so that only the largest entries of a
+directory reach red.
+Unless
+.Fl \-graph\-style
+is given, the bar is drawn with eighth-block characters.
 The selected row has a muted background, on which each column keeps its own
 color.
 .Ar dark

@@ -58,6 +58,9 @@ pub struct Config {
     /// describe the session, not the config. They keep their defaults here until `run` sets them,
     /// from `can_delete` and `extended` above among others.
     pub browser: BrowserOptions,
+    /// Whether a `--graph-style` was given. Without one, `--color` picks the graph style:
+    /// ncdu's `hash` for `off`, and `eighth-block` for the dark schemes.
+    graph_style_given: bool,
     pub can_delete: Option<bool>,
     pub can_shell: Option<bool>,
     pub can_refresh: Option<bool>,
@@ -79,6 +82,7 @@ impl Default for Config {
             export_block_size: None,
             scan_ui: None,
             browser: BrowserOptions::default(),
+            graph_style_given: false,
             can_delete: None,
             can_shell: None,
             can_refresh: None,
@@ -135,6 +139,7 @@ impl Config {
                     b"eighth-block" | b"eigth-block" => GraphStyle::EighthBlock,
                     value => return Err(unknown_value(b"--graph-style", value)),
                 };
+                self.graph_style_given = true;
             }
             Arg::Long(b"sort") => {
                 let value = args.value()?;
@@ -235,6 +240,12 @@ impl Config {
                     b"dark-bg" => ColorScheme::DarkBackground,
                     value => return Err(unknown_value(b"--color", value)),
                 };
+                if !self.graph_style_given {
+                    self.browser.graph_style = match self.browser.color {
+                        ColorScheme::Off => GraphStyle::Hash,
+                        ColorScheme::Dark | ColorScheme::DarkBackground => GraphStyle::EighthBlock,
+                    };
+                }
             }
             Arg::Short(b't') | Arg::Long(b"threads") => {
                 let value = args.value()?;

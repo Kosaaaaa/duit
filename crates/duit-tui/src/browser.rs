@@ -16,8 +16,8 @@ use ratatui::style::Style as StyleAttr;
 use crate::delete::Deletion;
 use crate::terminal::Key;
 use crate::ui::{
-    Bg, ColorScheme, Style, Window, draw_line, draw_size, draw_text, format_mode, format_number,
-    format_timestamp, shorten, to_utf8,
+    Bg, ColorScheme, Heat, Style, Window, draw_line, draw_size, draw_text, format_mode,
+    format_number, format_timestamp, shorten, to_utf8,
 };
 use crate::util::{fmt5dec, strnatcmp};
 
@@ -1818,30 +1818,29 @@ impl Row<'_> {
             x = draw_text(buffer, x, self.y, " ", self.style(Style::Default));
         }
         if options.show_graph {
-            let bar_size = u64::from(bar_size);
+            let cells = u64::from(bar_size);
             let (mut max, mut number) = if options.show_blocks {
                 (self.browser.max_blocks, entry.blocks)
             } else {
                 (self.browser.max_size, entry.size)
             };
-            if max < bar_size {
-                max *= bar_size;
-                number *= bar_size;
+            if max < cells {
+                max *= cells;
+                number *= cells;
             }
-            let per_block = max / bar_size;
-            let mut bar = String::new();
-            for _ in 0..bar_size {
+            let per_block = max / cells;
+            let glyphs = match options.graph_style {
+                GraphStyle::Hash => [" ", " ", " ", " ", " ", " ", " ", " ", "#"],
+                GraphStyle::HalfBlock => [" ", " ", " ", " ", "▌", "▌", "▌", "▌", "█"],
+                GraphStyle::EighthBlock => [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█"],
+            };
+            for position in 0..bar_size {
                 let eighths = (number.saturating_mul(8) / per_block).min(8);
-                bar.push(
-                    match options.graph_style {
-                        GraphStyle::Hash => [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '#'],
-                        GraphStyle::HalfBlock => [' ', ' ', ' ', ' ', '▌', '▌', '▌', '▌', '█'],
-                        GraphStyle::EighthBlock => [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉', '█'],
-                    }[usize::try_from(eighths).unwrap_or(8)],
-                );
+                let glyph = glyphs[usize::try_from(eighths).unwrap_or(8)];
+                let style = self.style(Style::Graph(Heat::of(position, bar_size)));
+                x = draw_text(buffer, x, self.y, glyph, style);
                 number = number.saturating_sub(per_block);
             }
-            x = draw_text(buffer, x, self.y, &bar, self.style(Style::Graph));
         }
         draw_text(buffer, x, self.y, "]", self.style(Style::Default));
     }

@@ -193,8 +193,44 @@ pub(crate) enum Style {
     FlagExcludedSel,
     FlagLink,
     FlagLinkSel,
-    Graph,
-    GraphSel,
+    /// A cell of the usage bar.
+    Graph(Heat),
+    GraphSel(Heat),
+}
+
+/// The color of a cell of the usage bar, which grows from green at its left end through yellow to
+/// red at its right end, so that only the largest entries of a directory reach red.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Heat {
+    Green,
+    Lime,
+    Yellow,
+    Orange,
+    Red,
+}
+
+impl Heat {
+    /// The heat of the cell at `position` in a bar of `length` cells, of which each heat colors
+    /// an equal share.
+    pub(crate) fn of(position: u16, length: u16) -> Self {
+        match u32::from(position) * 5 / u32::from(length.max(1)) {
+            0 => Self::Green,
+            1 => Self::Lime,
+            2 => Self::Yellow,
+            3 => Self::Orange,
+            _ => Self::Red,
+        }
+    }
+
+    const fn color(self) -> Color {
+        match self {
+            Self::Green => GRAPH_GREEN,
+            Self::Lime => GRAPH_LIME,
+            Self::Yellow => GRAPH_YELLOW,
+            Self::Orange => GRAPH_ORANGE,
+            Self::Red => GRAPH_RED,
+        }
+    }
 }
 
 /// The colors and attributes of a [`Style`] in one [`ColorScheme`]. The `off` column is that of
@@ -269,7 +305,13 @@ const DIRECTORY: Color = Color::Indexed(75);
 const FLAG: Color = Color::Indexed(203);
 const FLAG_EXCLUDED: Color = Color::Indexed(173);
 const FLAG_LINK: Color = Color::Indexed(141);
-const GRAPH: Color = Color::Indexed(170);
+// The colors of `Heat`, bright enough for the background of `dark_background` and that of the
+// selected row.
+const GRAPH_GREEN: Color = Color::Indexed(77);
+const GRAPH_LIME: Color = Color::Indexed(149);
+const GRAPH_YELLOW: Color = Color::Indexed(221);
+const GRAPH_ORANGE: Color = Color::Indexed(209);
+const GRAPH_RED: Color = Color::Indexed(203);
 
 impl Style {
     const fn definition(self) -> StyleDef {
@@ -322,8 +364,8 @@ impl Style {
             Self::FlagExcludedSel => StyleDef::on(PLAIN_REVERSE, FLAG_EXCLUDED, SELECTED, NONE),
             Self::FlagLink => StyleDef::on_screen(PLAIN, FLAG_LINK, NONE),
             Self::FlagLinkSel => StyleDef::on(PLAIN_REVERSE, FLAG_LINK, SELECTED, NONE),
-            Self::Graph => StyleDef::on_screen(PLAIN, GRAPH, NONE),
-            Self::GraphSel => StyleDef::on(PLAIN_REVERSE, GRAPH, SELECTED, NONE),
+            Self::Graph(heat) => StyleDef::on_screen(PLAIN, heat.color(), NONE),
+            Self::GraphSel(heat) => StyleDef::on(PLAIN_REVERSE, heat.color(), SELECTED, NONE),
         }
     }
 }
@@ -363,7 +405,7 @@ impl Bg {
             (Self::Sel, Style::Flag) => Style::FlagSel,
             (Self::Sel, Style::FlagExcluded) => Style::FlagExcludedSel,
             (Self::Sel, Style::FlagLink) => Style::FlagLinkSel,
-            (Self::Sel, Style::Graph) => Style::GraphSel,
+            (Self::Sel, Style::Graph(heat)) => Style::GraphSel(heat),
             (Self::Default, style)
             | (
                 Self::Hd,
@@ -390,8 +432,8 @@ impl Bg {
                 | Style::FlagExcludedSel
                 | Style::FlagLink
                 | Style::FlagLinkSel
-                | Style::Graph
-                | Style::GraphSel),
+                | Style::Graph(_)
+                | Style::GraphSel(_)),
             )
             | (
                 Self::Sel,
@@ -414,7 +456,7 @@ impl Bg {
                 | Style::FlagSel
                 | Style::FlagExcludedSel
                 | Style::FlagLinkSel
-                | Style::GraphSel),
+                | Style::GraphSel(_)),
             ) => style,
         }
     }
