@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+Released on 2026-11-29.
+
+On macOS, scans read each directory with `getattrlistbulk`, which returns the names and the attributes of many entries in one system call, and take a regular file's or a symlink's `stat` from that read. Every case of the benchmark in `BENCHMARKS.md` now takes less time and less peak memory than ncdu 2.9.2, and a scan of the generated tree with `-t 1` takes less than a third of ncdu's time. The exports are the same as before. A directory whose first read fails still reads with `readdir` and `fstatat`, as does every scan on Linux.
+
+The linker order file of the macOS binaries is regenerated for this version. A 0.1.2 build linked with the file of 0.1.0 took more peak memory than ncdu in two of the four streaming cases.
+
 ## 0.1.2
 
 Released on 2026-11-28.
