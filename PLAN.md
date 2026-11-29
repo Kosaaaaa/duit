@@ -89,8 +89,8 @@ The `duit` crate follows the uv layout: a library plus `src/bin/duit.rs`. The bi
   first short option, and the rest of the name is parsed as more short options. Started as `-ncdu`,
   the way a login shell names its program, ncdu sets `-c` and then stops with
   `Unrecognized option '-d'.` while duit skips the first argument with `skip(1)` and runs the scan.
-- **System calls: `rustix`.** Safe `openat`, `statat`, `fstatfs`, and directory iteration. System
-  calls need no `unsafe`, except for the one call of the next decision.
+- **System calls: `rustix`.** Safe `openat`, `statat`, `fstatfs`, and directory iteration. The
+  system calls of the scan need no `unsafe`, except for the one call of the next decision.
 - **Directory reads on Apple platforms: `getattrlistbulk`.** It returns the names and the attributes
   of many entries in one system call, where `readdir` needs an `fstatat` for each entry, which is
   where a scan spends its time (M8). rustix does not wrap it, so `crates/duit-scan/src/directory.rs`

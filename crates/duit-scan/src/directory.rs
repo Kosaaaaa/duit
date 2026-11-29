@@ -461,8 +461,9 @@ mod bulk {
             let unterminated = entry(0, 0);
             assert_eq!(parsed(&unterminated[..unterminated.len() - 4]), None);
 
-            // A name offset of 0 points at its own zero bytes: an empty name, which leaves the
-            // fields after it to be cut.
+            // A name offset of 0 points at its own zero bytes: an empty name, so the name does not
+            // need to be in the entry. Cutting the name and one more byte truncates the apparent
+            // size, the last field.
             let mut truncated = entry(0, 0);
             set(&mut truncated, NAME_FIELD, 0);
             assert_eq!(parsed(&truncated), Some((c"".into(), Some((10, 8)))));
@@ -470,12 +471,13 @@ mod bulk {
         }
 
         #[test]
-        fn next_malformed() -> io::Result<()> {
+        fn next_malformed() {
             let valid = entry(0, 0);
             for length in [0, valid.len() + 1] {
                 let mut entry = valid.clone();
                 set(&mut entry, 0, u32::try_from(length).unwrap_or(u32::MAX));
-                let mut bulk = Bulk::new(OwnedFd::from(File::open(".")?));
+                let mut bulk =
+                    Bulk::new(OwnedFd::from(File::open(".").expect("directory is opened")));
                 bulk.buffer = entry;
                 bulk.unread = 1;
                 bulk.reads = Reads::Some;
@@ -490,7 +492,6 @@ mod bulk {
                 };
                 assert!(ended, "{length}");
             }
-            Ok(())
         }
     }
 }
