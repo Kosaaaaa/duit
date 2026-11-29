@@ -419,6 +419,11 @@ and
 take their colors from the 256-color palette of the terminal.
 They color the header and footer bars, keys, numbers, directories, flags, the
 usage bar, and the titles and frames of windows.
+A size is colored by its unit: dim up to kilobytes, plain for megabytes, and
+highlighted from gigabytes up.
+Errors, excluded entries, and hard links each have a flag color of their own,
+and the other flags are dim, as are item counts, modification times, and the
+names of excluded entries.
 The selected row has a muted background, on which each column keeps its own
 color.
 .Ar dark

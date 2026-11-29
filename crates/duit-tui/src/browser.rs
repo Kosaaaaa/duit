@@ -1195,7 +1195,6 @@ impl Browser {
                 } else {
                     Bg::Default
                 },
-                item_count_left_num_style: false,
             };
             row.draw(buffer);
         }
@@ -1677,8 +1676,6 @@ struct Row<'a> {
     width: u16,
     item: Option<EntryId>,
     bg: Bg,
-    /// ncdu leaves [`Style::Num`] set after an item count below 1000, and `no mtime` inherits it.
-    item_count_left_num_style: bool,
 }
 
 impl Row<'_> {
@@ -1712,27 +1709,27 @@ impl Row<'_> {
         let Some(item) = self.item else {
             return;
         };
-        let flag = match self.tree.entry(item).kind {
+        let (flag, style) = match self.tree.entry(item).kind {
             EntryKind::Directory(id) => {
                 let directory = self.tree.directory(id);
                 if directory.read_error {
-                    "!"
+                    ("!", Style::Flag)
                 } else if directory.sub_error {
-                    "."
+                    (".", Style::Flag)
                 } else if self.browser.is_empty(self.tree, id) {
-                    "e"
+                    ("e", Style::Dim)
                 } else {
                     return;
                 }
             }
-            EntryKind::HardLink(_) => "H",
-            EntryKind::Special(Special::Pattern) => "<",
-            EntryKind::Special(Special::OtherFilesystem) => ">",
-            EntryKind::Special(Special::KernelFilesystem) => "^",
-            EntryKind::NonRegular => "@",
+            EntryKind::HardLink(_) => ("H", Style::FlagLink),
+            EntryKind::Special(Special::Pattern) => ("<", Style::FlagExcluded),
+            EntryKind::Special(Special::OtherFilesystem) => (">", Style::FlagExcluded),
+            EntryKind::Special(Special::KernelFilesystem) => ("^", Style::FlagExcluded),
+            EntryKind::NonRegular => ("@", Style::Dim),
             EntryKind::Regular | EntryKind::Special(Special::ReadError) => return,
         };
-        draw_text(buffer, x, self.y, flag, self.style(Style::Flag));
+        draw_text(buffer, x, self.y, flag, self.style(style));
     }
 
     fn size(&mut self, buffer: &mut Buffer) {
@@ -1863,10 +1860,10 @@ impl Row<'_> {
         };
         let count = self.tree.directory(directory).items;
         let (before, number, unit) = format_item_count(count, &self.options.thousands_separator);
-        let x = draw_text(buffer, x, self.y, before, self.style(Style::Default));
-        let x = draw_text(buffer, x, self.y, &number, self.style(Style::Num));
-        draw_text(buffer, x, self.y, unit, self.style(Style::Default));
-        self.item_count_left_num_style = count < 1000;
+        let style = self.style(Style::Dim);
+        let x = draw_text(buffer, x, self.y, before, style);
+        let x = draw_text(buffer, x, self.y, &number, style);
+        draw_text(buffer, x, self.y, unit, style);
     }
 
     fn mtime(&mut self, buffer: &mut Buffer) {
@@ -1878,23 +1875,14 @@ impl Row<'_> {
         let entry = self
             .item
             .unwrap_or(self.tree.directory(self.browser.directory).entry);
-        let (text, style) = match self.tree.extended(entry) {
+        let text = match self.tree.extended(entry) {
             Some(extended) if extended.extended.mtime.is_some() => {
-                match format_timestamp(extended.latest_mtime) {
-                    Some(mtime) => (mtime, Style::Num),
-                    None => ("            invalid mtime".to_string(), Style::Default),
-                }
+                format_timestamp(extended.latest_mtime)
+                    .unwrap_or_else(|| "            invalid mtime".to_string())
             }
-            Some(_) | None => {
-                let style = if self.item_count_left_num_style {
-                    Style::Num
-                } else {
-                    Style::Default
-                };
-                ("                 no mtime".to_string(), style)
-            }
+            Some(_) | None => "                 no mtime".to_string(),
         };
-        draw_text(buffer, x, self.y, &text, self.style(style));
+        draw_text(buffer, x, self.y, &text, self.style(Style::Dim));
     }
 
     fn name(&self, buffer: &mut Buffer) {
@@ -1905,10 +1893,13 @@ impl Row<'_> {
         let kind = self.tree.entry(item).kind;
         let style = match kind {
             EntryKind::Directory(_) => self.style(Style::Dir),
+            EntryKind::Special(
+                Special::Pattern | Special::OtherFilesystem | Special::KernelFilesystem,
+            ) => self.style(Style::Dim),
             EntryKind::HardLink(_)
             | EntryKind::Regular
             | EntryKind::NonRegular
-            | EntryKind::Special(_) => self.style(Style::Default),
+            | EntryKind::Special(Special::ReadError) => self.style(Style::Default),
         };
         let prefix = if is_directory(kind) { "/" } else { " " };
         let x = draw_text(buffer, self.x, self.y, prefix, style);

@@ -114,7 +114,7 @@ fn running_error() {
     "   └─────────────────────────────────────────────────────────────────────────┘  "
     ......BBBBBBBBBBBBB.............................................................
     ................................................................................
-    ..................B....................BBBBB....................................
+    ..................B.............................................................
     ................................................................................
     ................................................................................
     .....BBBBBBBBB..................................................................
@@ -123,7 +123,7 @@ fn running_error() {
     ................................................................................
     ...FFFCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..
     ...F.........................................................................F..
-    ...F..............Y....................YYYYY.................................F..
+    ...F..............Y....................DDDDD.................................F..
     ...F.........................................................................F..
     ...F.........................................................................F..
     ...F.........................................................................F..
@@ -515,7 +515,7 @@ fn color_dark_background_running() {
     LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
     LLLFFFCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLL
     LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
-    LLLFLLLLLLLLLLLLLLYYYYYLLLLLLLLLLLLLLLLYYYYYLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLYYYYYLLLLLLLLLLLLLLLLAAAAALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
     LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
     LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
     LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
