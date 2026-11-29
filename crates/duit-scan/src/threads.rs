@@ -8,8 +8,8 @@ use std::thread;
 use std::time::Duration;
 
 use duit_model::{DirectoryPath, Sink, Special, Stat, ThreadDirectories};
-use rustix::fs::Dir;
 
+use crate::directory::Directory;
 use crate::scan::{Entry, Frame, add_unreadable, classify, open_directory};
 use crate::{DirectoryPatterns, ScanError, ScanOptions};
 
@@ -25,7 +25,7 @@ const IDLE_INTERVAL: Duration = Duration::from_millis(100);
 
 /// A directory for a thread to read, opened by the thread that found it.
 struct Job<'a> {
-    entries: Dir,
+    entries: Directory,
     device: u64,
     patterns: DirectoryPatterns<'a>,
     index: usize,
@@ -395,7 +395,7 @@ impl<'a> Reader<'_, 'a> {
                 self.threads.set(self.thread, parent);
                 continue;
             };
-            let name = entry.file_name();
+            let name = entry.name();
             if name == c"." || name == c".." {
                 continue;
             }
@@ -403,11 +403,13 @@ impl<'a> Reader<'_, 'a> {
             let parent = match job.entries.fd() {
                 Ok(parent) => parent,
                 Err(error) => {
-                    self.send(Err(error.into()));
+                    self.send(Err(error));
                     return false;
                 }
             };
-            let classified = match classify(parent, job.device, &job.patterns, name, self.options) {
+            let patterns = &job.patterns;
+            let classified = classify(parent, job.device, patterns, name, entry.stat, self.options);
+            let classified = match classified {
                 Ok(classified) => classified,
                 Err(error) => {
                     self.send(Err(error));

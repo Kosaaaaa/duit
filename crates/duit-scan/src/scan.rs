@@ -7,8 +7,9 @@ use std::sync::Arc;
 use duit_model::{
     BLOCKS_MAX, DirectoryPath, EntryType, Extended, Sink, Special, Stat, ThreadDirectories,
 };
-use rustix::fs::{AtFlags, CWD, Dir, DirEntry, FileType, Mode, OFlags, openat, statat};
+use rustix::fs::{AtFlags, CWD, Mode, OFlags, openat, statat};
 
+use crate::directory::{Directory, Listed};
 use crate::{DirectoryPatterns, ExcludePatterns, Excluded, threads};
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -43,7 +44,7 @@ pub enum ScanError {
 }
 
 pub(crate) struct Frame<'a, D> {
-    pub(crate) entries: Dir,
+    pub(crate) entries: Directory,
     pub(crate) device: u64,
     pub(crate) patterns: DirectoryPatterns<'a>,
     pub(crate) sink: D,
@@ -73,7 +74,7 @@ pub fn scan<S: Sink>(
         OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
         Mode::empty(),
     )
-    .and_then(Dir::new)
+    .and_then(Directory::new)
     .map_err(|error| ScanError::Open(error.into()))?;
     let threads = (options.threads > 1).then(|| {
         let threads = Arc::new(ThreadDirectories::new(options.threads));
@@ -103,10 +104,10 @@ fn walk<S: Sink>(
 ) -> io::Result<()> {
     while let Some(frame) = stack.last_mut() {
         if let Some(entry) = next_entry_or_mark_directory(sink, frame)? {
-            let name = entry.file_name();
+            let name = entry.name();
             if name != c"."
                 && name != c".."
-                && let Some(child) = scan_entry(sink, frame, name, options)?
+                && let Some(child) = scan_entry(sink, frame, name, entry.stat, options)?
             {
                 stack.push(child);
             }
@@ -120,7 +121,7 @@ fn walk<S: Sink>(
 fn next_entry_or_mark_directory<S: Sink>(
     sink: &mut S,
     directory: &mut Frame<'_, S::Directory>,
-) -> io::Result<Option<DirEntry>> {
+) -> io::Result<Option<Listed>> {
     match directory.entries.read() {
         Some(Ok(entry)) => Ok(Some(entry)),
         Some(Err(_)) => {
@@ -135,11 +136,13 @@ fn scan_entry<'a, S: Sink>(
     sink: &mut S,
     parent: &mut Frame<'a, S::Directory>,
     name: &CStr,
+    stat: Option<(Stat, bool)>,
     options: ScanOptions,
 ) -> io::Result<Option<Frame<'a, S::Directory>>> {
     let bytes = name.to_bytes();
     let parent_fd = parent.entries.fd()?;
-    match classify(parent_fd, parent.device, &parent.patterns, name, options)? {
+    let patterns = &parent.patterns;
+    match classify(parent_fd, parent.device, patterns, name, stat, options)? {
         Entry::Special(special) => sink.add_special(&mut parent.sink, bytes, special)?,
         Entry::Stat(stat) => sink.add_stat(&mut parent.sink, bytes, &stat)?,
         Entry::Unreadable(stat) => add_unreadable(sink, &mut parent.sink, bytes, &stat)?,
@@ -170,18 +173,20 @@ pub(crate) enum Entry<'a> {
     Directory {
         stat: Stat,
         patterns: DirectoryPatterns<'a>,
-        entries: Option<Dir>,
+        entries: Option<Directory>,
     },
 }
 
-/// What the entry `name` of the directory `parent` is reported as. A directory is opened only if
-/// an option needs to look inside it, so that a scan with threads does not keep one open for each
-/// directory that waits.
+/// What the entry `name` of the directory `parent` is reported as. `stat` is the [`Stat`] of the
+/// entry and whether it is a symlink, when the directory listing returned them, so that no
+/// `fstatat` is needed. A directory is opened only if an option needs to look inside it, so that
+/// a scan with threads does not keep one open for each directory that waits.
 pub(crate) fn classify<'a>(
     parent: BorrowedFd<'_>,
     device: u64,
     patterns: &DirectoryPatterns<'a>,
     name: &CStr,
+    stat: Option<(Stat, bool)>,
     options: ScanOptions,
 ) -> io::Result<Entry<'a>> {
     let excluded = patterns.matches(name);
@@ -189,7 +194,7 @@ pub(crate) fn classify<'a>(
         return Ok(Entry::Special(Special::Pattern));
     }
 
-    let Ok((mut stat, is_symlink)) = stat_at(parent, name, false) else {
+    let Ok((mut stat, is_symlink)) = stat.map_or_else(|| stat_at(parent, name, false), Ok) else {
         return Ok(Entry::Special(Special::ReadError));
     };
     if options.follow_symlinks
@@ -241,14 +246,14 @@ fn without_hard_link_across_devices(mut target: Stat, parent_device: u64) -> Sta
     target
 }
 
-pub(crate) fn open_directory(parent: BorrowedFd<'_>, name: &CStr) -> rustix::io::Result<Dir> {
+pub(crate) fn open_directory(parent: BorrowedFd<'_>, name: &CStr) -> rustix::io::Result<Directory> {
     openat(
         parent,
         name,
         OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
         Mode::empty(),
     )
-    .and_then(Dir::new)
+    .and_then(Directory::new)
 }
 
 pub(crate) fn add_unreadable<S: Sink>(
@@ -274,33 +279,64 @@ pub fn stat_at(directory: impl AsFd, name: &CStr, follow: bool) -> io::Result<(S
         AtFlags::SYMLINK_NOFOLLOW
     };
     let stat = statat(directory, name, flags)?;
-    let file_type = FileType::from_raw_mode(stat.st_mode);
-    let link_count = clamp(stat.st_nlink, u64::from(LINK_COUNT_MAX));
-    let entry_type = if file_type == FileType::Directory {
+    Ok(reported(&RawStat {
+        mode: clamp(stat.st_mode, u64::MAX),
+        link_count: clamp(stat.st_nlink, u64::MAX),
+        blocks: clamp(stat.st_blocks, u64::MAX),
+        size: clamp(stat.st_size, u64::MAX),
+        device: device(&stat),
+        inode: stat.st_ino,
+        mtime: clamp(stat.st_mtime, u64::MAX),
+        uid: stat.st_uid,
+        gid: stat.st_gid,
+    }))
+}
+
+pub(crate) struct RawStat {
+    pub(crate) mode: u64,
+    pub(crate) link_count: u64,
+    pub(crate) blocks: u64,
+    pub(crate) size: u64,
+    pub(crate) device: u64,
+    pub(crate) inode: u64,
+    pub(crate) mtime: u64,
+    pub(crate) uid: u32,
+    pub(crate) gid: u32,
+}
+
+const S_IFMT: u64 = 0o170_000;
+const S_IFDIR: u64 = 0o040_000;
+pub(crate) const S_IFREG: u64 = 0o100_000;
+pub(crate) const S_IFLNK: u64 = 0o120_000;
+
+pub(crate) fn reported(raw: &RawStat) -> (Stat, bool) {
+    let file_type = raw.mode & S_IFMT;
+    let link_count = raw.link_count.min(u64::from(LINK_COUNT_MAX));
+    let entry_type = if file_type == S_IFDIR {
         EntryType::Directory
     } else if link_count > 1 {
         EntryType::HardLink
-    } else if file_type == FileType::RegularFile {
+    } else if file_type == S_IFREG {
         EntryType::Regular
     } else {
         EntryType::NonRegular
     };
-    let [mode_low, mode_high, ..] = stat.st_mode.to_le_bytes();
-    let reported = Stat {
+    let [mode_low, mode_high, ..] = raw.mode.to_le_bytes();
+    let stat = Stat {
         entry_type,
-        blocks: clamp(stat.st_blocks, BLOCKS_MAX),
-        size: clamp(stat.st_size, u64::MAX),
-        device: device(&stat),
-        inode: stat.st_ino,
+        blocks: raw.blocks.min(BLOCKS_MAX),
+        size: raw.size,
+        device: raw.device,
+        inode: raw.inode,
         link_count: u32::try_from(link_count).unwrap_or(LINK_COUNT_MAX),
         extended: Extended {
-            mtime: Some(clamp(stat.st_mtime, u64::MAX)),
-            uid: Some(stat.st_uid),
-            gid: Some(stat.st_gid),
+            mtime: Some(raw.mtime),
+            uid: Some(raw.uid),
+            gid: Some(raw.gid),
             mode: Some(u16::from_le_bytes([mode_low, mode_high])),
         },
     };
-    Ok((reported, file_type == FileType::Symlink))
+    (stat, file_type == S_IFLNK)
 }
 
 /// Limit a `stat` field to `0..=max`. The field types differ between platforms.

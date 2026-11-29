@@ -426,6 +426,55 @@ fn extended() {
     );
 }
 
+#[test]
+fn several_reads() {
+    let fixture = Fixture::new();
+    fixture.write("target", b"hard");
+    for index in 0..1_000 {
+        match index % 3 {
+            0 => fixture.write(&format!("file{index}"), &vec![b'x'; index]),
+            1 => fixture.symlink(&format!("symlink{index}"), "target"),
+            _ => fixture.hard_link(&format!("link{index}"), "target"),
+        }
+    }
+    let fields = |stat: &Stat| {
+        (
+            stat.size,
+            stat.blocks,
+            stat.inode,
+            stat.link_count,
+            stat.extended.mode,
+            stat.extended.mtime,
+        )
+    };
+    let expected = fs::read_dir(&fixture.root)
+        .expect("directory is read")
+        .map(|entry| {
+            let entry = entry.expect("entry is read");
+            let metadata = entry.metadata().expect("entry exists");
+            (
+                name(entry.file_name().as_bytes()),
+                (
+                    metadata.size(),
+                    metadata.blocks(),
+                    metadata.ino(),
+                    u32::try_from(metadata.nlink()).expect("link count fits"),
+                    u16::try_from(metadata.mode()).ok(),
+                    u64::try_from(metadata.mtime()).ok(),
+                ),
+            )
+        })
+        .collect::<Vec<_>>();
+
+    let recorded = record(&fixture, ScanOptions::default(), &[])
+        .stats
+        .iter()
+        .map(|(name, stat)| (name.clone(), fields(stat)))
+        .collect::<Vec<_>>();
+    assert_eq!(recorded.len(), 1_001);
+    assert_eq!(recorded, expected);
+}
+
 #[cfg(feature = "test-ncdu")]
 fn assert_ncdu(fixture: &Fixture, flags: &[&str], options: ScanOptions, patterns: &[&[u8]]) {
     let result = Command::new("ncdu")

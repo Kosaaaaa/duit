@@ -14,17 +14,16 @@ JSON and binary export formats.
 ## 🚧 Status
 
 M9 is done: duit has every flag and key of ncdu 2.9.2, `-t` scans with several threads, and the
-Release workflow publishes the crates to crates.io and a Homebrew formula. M8, which makes every
-benchmark faster and smaller than ncdu, is still open. Scan time and peak memory against ncdu are in
-[BENCHMARKS.md](BENCHMARKS.md), with every gap. `duit DIR` scans a directory with the progress
-screen that `-0`, `-1`, or `-2` selects and opens a browser over it, and `duit -f FILE` opens the
-same browser over a JSON export or reads a binary export straight from the file. In the browser, `r`
-refreshes a directory, `d` deletes an entry, or runs the `--delete-command` on it, after a
-confirmation, and `b` spawns a shell. `-r`, `-rr`, and the enable and disable flags turn these
-actions off. `-o-` still writes ncdu's JSON export, `-c` compresses it, and `-O` writes the binary
-export, so with `-f` duit also converts between formats. 0.1.2 is the latest release, and
-[CHANGELOG.md](CHANGELOG.md) lists what each release contains. See [PLAN.md](PLAN.md) for the
-architecture and the milestones.
+Release workflow publishes the crates to crates.io and a Homebrew formula. M8 is done too: every
+benchmark takes less time and less peak memory than ncdu. Scan time and peak memory against ncdu are
+in [BENCHMARKS.md](BENCHMARKS.md). `duit DIR` scans a directory with the progress screen that `-0`,
+`-1`, or `-2` selects and opens a browser over it, and `duit -f FILE` opens the same browser over a
+JSON export or reads a binary export straight from the file. In the browser, `r` refreshes a
+directory, `d` deletes an entry, or runs the `--delete-command` on it, after a confirmation, and `b`
+spawns a shell. `-r`, `-rr`, and the enable and disable flags turn these actions off. `-o-` still
+writes ncdu's JSON export, `-c` compresses it, and `-O` writes the binary export, so with `-f` duit
+also converts between formats. 0.1.2 is the latest release, and [CHANGELOG.md](CHANGELOG.md) lists
+what each release contains. See [PLAN.md](PLAN.md) for the architecture and the milestones.
 
 ## 📦 Installation
 
