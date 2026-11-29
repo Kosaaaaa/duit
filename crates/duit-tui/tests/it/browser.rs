@@ -3085,11 +3085,11 @@ fn color_dark() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[], (100, 8)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help                             [imported]"
     "--- /home/user/project -----------------------------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [ 50.0% ##############]      2                   no mtime /src              "
-    "!   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /unreadable       "
-    "e   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /empty            "
-    "    4.0 KiB             [ 12.5% ####          ]                          no mtime  README.md        "
-    "H   4.0 KiB             [ 12.5% ####          ]                          no mtime  also-linked      "
+    "   16.0 KiB S   4.0 KiB [ 50.0% ##############]      2                   no mtime /src             █"
+    "!   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /unreadable      █"
+    "e   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /empty           │"
+    "    4.0 KiB             [ 12.5% ####          ]                          no mtime  README.md       │"
+    "H   4.0 KiB             [ 12.5% ####          ]                          no mtime  also-linked     │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15                                 "
     ...................................................B................................................
     ....BBBBBBBBBBBBBBBBBB..............................................................................
@@ -3101,15 +3101,15 @@ fn color_dark() {
     .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.................................
     WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
     ....BBBBBBBBBBBBBBBBBB..............................................................................
-    ..UUUUU....RRRUUUUU......YYYYY..VVVIIIHHHZZZRR..EEEEEE..EEEEEEEEEEEEEEEEEEEEEEEEE.BBBB..............
-    R.DDDDD..................YYYYY..VVVIIIHHHZZZRR..GGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGG.BBBBBBBBBBB.......
-    G.DDDDD..................YYYYY..VVVIIIHHHZZZRR..GGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGG.BBBBBB............
-    ..DDDDD..................YYYYY..VVVIIIHHHZZZRR..........GGGGGGGGGGGGGGGGGGGGGGGGG...................
-    P.DDDDD..................YYYYY..VVVIIIHHHZZZRR..........GGGGGGGGGGGGGGGGGGGGGGGGG...................
+    ..UUUUU....RRRUUUUU......YYYYY..VVVIIIHHHZZZRR..EEEEEE..EEEEEEEEEEEEEEEEEEEEEEEEE.BBBB.............L
+    R.DDDDD..................YYYYY..VVVIIIHHHZZZRR..GGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGG.BBBBBBBBBBB......L
+    G.DDDDD..................YYYYY..VVVIIIHHHZZZRR..GGGGGG..GGGGGGGGGGGGGGGGGGGGGGGGG.BBBBBB...........F
+    ..DDDDD..................YYYYY..VVVIIIHHHZZZRR..........GGGGGGGGGGGGGGGGGGGGGGGGG..................F
+    P.DDDDD..................YYYYY..VVVIIIHHHZZZRR..........GGGGGGGGGGGGGGGGGGGGGGGGG..................F
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     ....................................................................................................
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
     ....................................................................................................
     ....................................................................................................
     ....................................................................................................
@@ -3125,11 +3125,11 @@ fn color_dark_background() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[], (100, 8)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help                             [imported]"
     "--- /home/user/project -----------------------------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [ 50.0% ##############]      2                   no mtime /src              "
-    "!   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /unreadable       "
-    "e   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /empty            "
-    "    4.0 KiB             [ 12.5% ####          ]                          no mtime  README.md        "
-    "H   4.0 KiB             [ 12.5% ####          ]                          no mtime  also-linked      "
+    "   16.0 KiB S   4.0 KiB [ 50.0% ##############]      2                   no mtime /src             █"
+    "!   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /unreadable      █"
+    "e   4.0 KiB             [ 12.5% ####          ]      0                   no mtime /empty           │"
+    "    4.0 KiB             [ 12.5% ####          ]                          no mtime  README.md       │"
+    "H   4.0 KiB             [ 12.5% ####          ]                          no mtime  also-linked     │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15                                 "
     ...................................................B................................................
     ....BBBBBBBBBBBBBBBBBB..............................................................................
@@ -3143,13 +3143,13 @@ fn color_dark_background() {
     LLLLBBBBBBBBBBBBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
     LLUUUUULLLLRRRUUUUULLLLLLYYYYYLLVVVIIIHHHZZZRRLLEEEEEELLEEEEEEEEEEEEEEEEEEEEEEEEELBBBBLLLLLLLLLLLLLL
     RLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGLBBBBBBBBBBBLLLLLLL
-    GLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGLBBBBBBLLLLLLLLLLLL
-    LLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLL
-    PLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLL
+    GLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLGGGGGGLLGGGGGGGGGGGGGGGGGGGGGGGGGLBBBBBBLLLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLF
+    PLDDDDDLLLLLLLLLLLLLLLLLLYYYYYLLVVVIIIHHHZZZRRLLLLLLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLF
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
@@ -3449,6 +3449,264 @@ fn color_dark_background_rows_si() {
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    "#);
+}
+
+#[test]
+fn color_dark_scrollbar_top() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        color: ColorScheme::Dark,
+        ..imported()
+    };
+    assert_snapshot!(screen(&tree, root(&tree), &options, &[], (80, 8)), @r#"
+    "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
+    "--- /home/user/project ---------------------------------------------------------"
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 KiB             [####       ] /unreadable                              █"
+    "e   4.0 KiB             [####       ] /empty                                   │"
+    "    4.0 KiB             [####       ]  README.md                               │"
+    "H   4.0 KiB             [####       ]  also-linked                             │"
+    "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
+    ...................................................B............................
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ......................................BBBB......................................
+    ......................................BBBBBBBBBBB...............................
+    ......................................BBBBBB....................................
+    ................................................................................
+    ................................................................................
+    .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
+    WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ..UUUUU....RRRUUUUU......VVVIIHHZZRR..BBBB.....................................L
+    R.DDDDD..................VVVIIHHZZRR..BBBBBBBBBBB..............................L
+    G.DDDDD..................VVVIIHHZZRR..BBBBBB...................................F
+    ..DDDDD..................VVVIIHHZZRR...........................................F
+    P.DDDDD..................VVVIIHHZZRR...........................................F
+    WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    ................................................................................
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    "#);
+}
+
+#[test]
+fn color_dark_scrollbar_middle() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        color: ColorScheme::Dark,
+        ..imported()
+    };
+    assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Down; 9], (80, 8)), @r#"
+    "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
+    "--- /home/user/project ---------------------------------------------------------"
+    "    0.0   B             [           ]  sparse                                  │"
+    "    0.0   B             [           ]  raw \xFF\xFE                            │"
+    "    0.0   B             [           ]  quote " backslash ...\x09 control \x01 é█"
+    "@   0.0   B             [           ]  socket                                  █"
+    "^   0.0   B             [           ] /proc                                    │"
+    "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
+    ...................................................B............................
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
+    WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ..DDDDD..................VVVIIHHZZRR...........................................F
+    ..DDDDD..................VVVIIHHZZRR...........................................F
+    ..DDDDD..................VVVIIHHZZRR...........................................L
+    G.DDDDD..................VVVIIHHZZRR...........................................L
+    X.UUUUU..................VVVIIHHZZRR..EEEEE....................................F
+    WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    "#);
+}
+
+#[test]
+fn color_dark_scrollbar_bottom() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        color: ColorScheme::Dark,
+        ..imported()
+    };
+    assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::PageDown; 3], (80, 8)), @r#"
+    "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
+    "--- /home/user/project ---------------------------------------------------------"
+    "@   0.0   B             [           ]  socket                                  │"
+    "^   0.0   B             [           ] /proc                                    │"
+    "<   0.0   B             [           ]  node_modules                            │"
+    ">   0.0   B             [           ] /mnt                                     █"
+    "    0.0   B             [           ]  broken                                  █"
+    "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
+    ...................................................B............................
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
+    WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    G.DDDDD..................VVVIIHHZZRR...........................................F
+    X.DDDDD..................VVVIIHHZZRR..GGGGG....................................F
+    X.DDDDD..................VVVIIHHZZRR..GGGGGGGGGGGGG............................F
+    X.DDDDD..................VVVIIHHZZRR..GGGG.....................................L
+    ..UUUUU..................VVVIIHHZZRR...........................................L
+    WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    "#);
+}
+
+#[test]
+fn color_dark_background_scrollbar_top() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        color: ColorScheme::DarkBackground,
+        ..imported()
+    };
+    assert_snapshot!(screen(&tree, root(&tree), &options, &[], (80, 8)), @r#"
+    "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
+    "--- /home/user/project ---------------------------------------------------------"
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 KiB             [####       ] /unreadable                              █"
+    "e   4.0 KiB             [####       ] /empty                                   │"
+    "    4.0 KiB             [####       ]  README.md                               │"
+    "H   4.0 KiB             [####       ]  also-linked                             │"
+    "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
+    ...................................................B............................
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ......................................BBBB......................................
+    ......................................BBBBBBBBBBB...............................
+    ......................................BBBBBB....................................
+    ................................................................................
+    ................................................................................
+    .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
+    WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+    LLLLBBBBBBBBBBBBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLUUUUULLLLRRRUUUUULLLLLLVVVIIHHZZRRLLBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    RLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLBBBBBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    PLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    "#);
+}
+
+#[test]
+fn color_dark_background_scrollbar_middle() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        color: ColorScheme::DarkBackground,
+        ..imported()
+    };
+    assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Down; 9], (80, 8)), @r#"
+    "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
+    "--- /home/user/project ---------------------------------------------------------"
+    "    0.0   B             [           ]  sparse                                  │"
+    "    0.0   B             [           ]  raw \xFF\xFE                            │"
+    "    0.0   B             [           ]  quote " backslash ...\x09 control \x01 é█"
+    "@   0.0   B             [           ]  socket                                  █"
+    "^   0.0   B             [           ] /proc                                    │"
+    "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
+    ...................................................B............................
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
+    WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+    LLLLBBBBBBBBBBBBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    XLUUUUULLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLEEEEELLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    "#);
+}
+
+#[test]
+fn color_dark_background_scrollbar_bottom() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        color: ColorScheme::DarkBackground,
+        ..imported()
+    };
+    assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::PageDown; 3], (80, 8)), @r#"
+    "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
+    "--- /home/user/project ---------------------------------------------------------"
+    "@   0.0   B             [           ]  socket                                  │"
+    "^   0.0   B             [           ] /proc                                    │"
+    "<   0.0   B             [           ]  node_modules                            │"
+    ">   0.0   B             [           ] /mnt                                     █"
+    "    0.0   B             [           ]  broken                                  █"
+    "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
+    ...................................................B............................
+    ....BBBBBBBBBBBBBBBBBB..........................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
+    WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+    LLLLBBBBBBBBBBBBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    XLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLGGGGGLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    XLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLGGGGGGGGGGGGGLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    XLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLGGGGLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLUUUUULLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
+    NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     "#);
 }
 
@@ -4388,13 +4646,13 @@ fn color_dark_quit_confirmation() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 10)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 KiB             [####╭── Confirm quit ────╮                             "
-    "e   4.0 KiB             [####│                    │                             "
-    "    4.0 KiB             [####│ Really quit? (y/N) │                             "
-    "H   4.0 KiB             [####╰────────────────────╯                             "
-    "    0.0   B             [           ]  sparse                                   "
-    "    0.0   B             [           ]  raw \xFF\xFE                             "
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 KiB             [####╭── Confirm quit ────╮                            █"
+    "e   4.0 KiB             [####│                    │                            █"
+    "    4.0 KiB             [####│ Really quit? (y/N) │                            █"
+    "H   4.0 KiB             [####╰────────────────────╯                            │"
+    "    0.0   B             [           ]  sparse                                  │"
+    "    0.0   B             [           ]  raw \xFF\xFE                            │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4408,19 +4666,19 @@ fn color_dark_quit_confirmation() {
     .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
     WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
     ....BBBBBBBBBBBBBBBBBB..........................................................
-    ..DDDDD....RRRDDDDD......VVVIIHHZZRR..BBBB......................................
-    R.DDDDD..................VVVIFFFCCCCCCCCCCCCCCFFFFF.............................
-    E.UUUUU..................VVVIF....................F.............................
-    ..DDDDD..................VVVIF...............O.O..F.............................
-    P.DDDDD..................VVVIFFFFFFFFFFFFFFFFFFFFFF.............................
-    ..DDDDD..................VVVIIHHZZRR............................................
-    ..DDDDD..................VVVIIHHZZRR............................................
+    ..DDDDD....RRRDDDDD......VVVIIHHZZRR..BBBB.....................................L
+    R.DDDDD..................VVVIFFFCCCCCCCCCCCCCCFFFFF............................L
+    E.UUUUU..................VVVIF....................F............................L
+    ..DDDDD..................VVVIF...............O.O..F............................L
+    P.DDDDD..................VVVIFFFFFFFFFFFFFFFFFFFFFF............................F
+    ..DDDDD..................VVVIIHHZZRR...........................................F
+    ..DDDDD..................VVVIIHHZZRR...........................................F
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     ................................................................................
     ................................................................................
     ................................................................................
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSS......................SSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSS......................SSSSSSSSSSSSSSSSSSSSSSSSSSSS.
     ................................................................................
     ................................................................................
     ................................................................................
@@ -4441,13 +4699,13 @@ fn color_dark_background_quit_confirmation() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 10)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 KiB             [####╭── Confirm quit ────╮                             "
-    "e   4.0 KiB             [####│                    │                             "
-    "    4.0 KiB             [####│ Really quit? (y/N) │                             "
-    "H   4.0 KiB             [####╰────────────────────╯                             "
-    "    0.0   B             [           ]  sparse                                   "
-    "    0.0   B             [           ]  raw \xFF\xFE                             "
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 KiB             [####╭── Confirm quit ────╮                            █"
+    "e   4.0 KiB             [####│                    │                            █"
+    "    4.0 KiB             [####│ Really quit? (y/N) │                            █"
+    "H   4.0 KiB             [####╰────────────────────╯                            │"
+    "    0.0   B             [           ]  sparse                                  │"
+    "    0.0   B             [           ]  raw \xFF\xFE                            │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4465,15 +4723,15 @@ fn color_dark_background_quit_confirmation() {
     RLDDDDDLLLLLLLLLLLLLLLLLLVVVIFFFCCCCCCCCCCCCCCFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
     ELUUUUULLLLLLLLLLLLLLLLLLVVVIFLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
     LLDDDDDLLLLLLLLLLLLLLLLLLVVVIFLLLLLLLLLLLLLLLOLOLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-    PLDDDDDLLLLLLLLLLLLLLLLLLVVVIFFFFFFFFFFFFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    PLDDDDDLLLLLLLLLLLLLLLLLLVVVIFFFFFFFFFFFFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSKKKKKKKKKKKKKKKKKKKKKKSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSKKKKKKKKKKKKKKKKKKKKKKSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
@@ -4492,15 +4750,15 @@ fn color_dark_message() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Char('d')], (80, 12)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki╭── Message ───────────────────────────────────────────────╮          "
-    "e   4.0 Ki│                                                          │          "
-    "    4.0 Ki│ File deletion is disabled.                               │          "
-    "H   4.0 Ki│ Re-run with --enable-delete to enable this option.       │          "
-    "    0.0   │                                                          │          "
-    "    0.0   │                                Press any key to continue │          "
-    "    0.0   ╰──────────────────────────────────────────────────────────╯rol \x01 é"
-    "@   0.0   B             [           ]  socket                                   "
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 Ki╭── Message ───────────────────────────────────────────────╮         █"
+    "e   4.0 Ki│                                                          │         █"
+    "    4.0 Ki│ File deletion is disabled.                               │         █"
+    "H   4.0 Ki│ Re-run with --enable-delete to enable this option.       │         █"
+    "    0.0   │                                                          │         █"
+    "    0.0   │                                Press any key to continue │         │"
+    "    0.0   ╰──────────────────────────────────────────────────────────╯ol \x01 é│"
+    "@   0.0   B             [           ]  socket                                  │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4516,19 +4774,19 @@ fn color_dark_message() {
     .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
     WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
     ....BBBBBBBBBBBBBBBBBB..........................................................
-    ..UUUUU....RRRUUUUU......VVVIIHHZZRR..BBBB......................................
-    R.DDDDD...FFFCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........
-    G.DDDDD...F..........................................................F..........
-    ..DDDDD...F..........................................................F..........
-    P.DDDDD...F..........................................................F..........
-    ..DDDDD...F..........................................................F..........
-    ..DDDDD...F..........................................................F..........
-    ..DDDDD...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........
-    G.DDDDD..................VVVIIHHZZRR............................................
+    ..UUUUU....RRRUUUUU......VVVIIHHZZRR..BBBB.....................................L
+    R.DDDDD...FFFCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........L
+    G.DDDDD...F..........................................................F.........L
+    ..DDDDD...F..........................................................F.........L
+    P.DDDDD...F..........................................................F.........L
+    ..DDDDD...F..........................................................F.........L
+    ..DDDDD...F..........................................................F.........F
+    ..DDDDD...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........F
+    G.DDDDD..................VVVIIHHZZRR...........................................F
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     ................................................................................
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
     ................................................................................
     ................................................................................
     ................................................................................
@@ -4551,15 +4809,15 @@ fn color_dark_background_message() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Char('d')], (80, 12)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki╭── Message ───────────────────────────────────────────────╮          "
-    "e   4.0 Ki│                                                          │          "
-    "    4.0 Ki│ File deletion is disabled.                               │          "
-    "H   4.0 Ki│ Re-run with --enable-delete to enable this option.       │          "
-    "    0.0   │                                                          │          "
-    "    0.0   │                                Press any key to continue │          "
-    "    0.0   ╰──────────────────────────────────────────────────────────╯rol \x01 é"
-    "@   0.0   B             [           ]  socket                                   "
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 Ki╭── Message ───────────────────────────────────────────────╮         █"
+    "e   4.0 Ki│                                                          │         █"
+    "    4.0 Ki│ File deletion is disabled.                               │         █"
+    "H   4.0 Ki│ Re-run with --enable-delete to enable this option.       │         █"
+    "    0.0   │                                                          │         █"
+    "    0.0   │                                Press any key to continue │         │"
+    "    0.0   ╰──────────────────────────────────────────────────────────╯ol \x01 é│"
+    "@   0.0   B             [           ]  socket                                  │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4581,13 +4839,13 @@ fn color_dark_background_message() {
     LLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
     PLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
     LLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
-    LLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
-    LLDDDDDLLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLLLLLLLLLL
-    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLF
+    LLDDDDDLLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLLLLLLLLLF
+    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
@@ -4610,15 +4868,15 @@ fn color_dark_delete_confirmation() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Char('d')], (80, 12)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help                   "
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki╭── Confirm delete ────────────────────────────────────────╮          "
-    "e   4.0 Ki│ Are you sure you want to delete "src"                    │          "
-    "    4.0 Ki│                 and all of its contents?                 │          "
-    "H   4.0 Ki│                                                          │          "
-    "    0.0   │              yes       no    don't ask me again          │          "
-    "    0.0   ╰──────────────────────────────────────────────────────────╯          "
-    "    0.0   B             [           ]  quote " backslash \...\x09 control \x01 é"
-    "@   0.0   B             [           ]  socket                                   "
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 Ki╭── Confirm delete ────────────────────────────────────────╮         █"
+    "e   4.0 Ki│ Are you sure you want to delete "src"                    │         █"
+    "    4.0 Ki│                 and all of its contents?                 │         █"
+    "H   4.0 Ki│                                                          │         █"
+    "    0.0   │              yes       no    don't ask me again          │         █"
+    "    0.0   ╰──────────────────────────────────────────────────────────╯         │"
+    "    0.0   B             [           ]  quote " backslash ...\x09 control \x01 é│"
+    "@   0.0   B             [           ]  socket                                  │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4634,19 +4892,19 @@ fn color_dark_delete_confirmation() {
     .BBBBBBBBBBBBBBBBBB...........................BBBBB..............BB.............
     WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWW
     ....BBBBBBBBBBBBBBBBBB..........................................................
-    ..UUUUU....RRRUUUUU......VVVIIHHZZRR..BBBB......................................
-    R.DDDDD...FFFCCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........
-    G.DDDDD...F..........................................................F..........
-    ..DDDDD...F..........................................................F..........
-    P.DDDDD...F..........................................................F..........
-    ..DDDDD...F..........................................................F..........
-    ..DDDDD...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........
-    ..DDDDD..................VVVIIHHZZRR............................................
-    G.DDDDD..................VVVIIHHZZRR............................................
+    ..UUUUU....RRRUUUUU......VVVIIHHZZRR..BBBB.....................................L
+    R.DDDDD...FFFCCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........L
+    G.DDDDD...F..........................................................F.........L
+    ..DDDDD...F..........................................................F.........L
+    P.DDDDD...F..........................................................F.........L
+    ..DDDDD...F..........................................................F.........L
+    ..DDDDD...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........F
+    ..DDDDD..................VVVIIHHZZRR...........................................F
+    G.DDDDD..................VVVIIHHZZRR...........................................F
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     ................................................................................
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS.
     ................................................................................
     ................................................................................
     ................................................................................
@@ -4669,15 +4927,15 @@ fn color_dark_background_delete_confirmation() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Char('d')], (80, 12)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help                   "
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki╭── Confirm delete ────────────────────────────────────────╮          "
-    "e   4.0 Ki│ Are you sure you want to delete "src"                    │          "
-    "    4.0 Ki│                 and all of its contents?                 │          "
-    "H   4.0 Ki│                                                          │          "
-    "    0.0   │              yes       no    don't ask me again          │          "
-    "    0.0   ╰──────────────────────────────────────────────────────────╯          "
-    "    0.0   B             [           ]  quote " backslash \...\x09 control \x01 é"
-    "@   0.0   B             [           ]  socket                                   "
+    "   16.0 KiB S   4.0 KiB [###########] /src                                     █"
+    "!   4.0 Ki╭── Confirm delete ────────────────────────────────────────╮         █"
+    "e   4.0 Ki│ Are you sure you want to delete "src"                    │         █"
+    "    4.0 Ki│                 and all of its contents?                 │         █"
+    "H   4.0 Ki│                                                          │         █"
+    "    0.0   │              yes       no    don't ask me again          │         █"
+    "    0.0   ╰──────────────────────────────────────────────────────────╯         │"
+    "    0.0   B             [           ]  quote " backslash ...\x09 control \x01 é│"
+    "@   0.0   B             [           ]  socket                                  │"
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4699,13 +4957,13 @@ fn color_dark_background_delete_confirmation() {
     LLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
     PLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
     LLDDDDDLLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLLLLLLLLL
-    LLDDDDDLLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLLLLLLLLLL
-    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLDDDDDLLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLLLLLLLLLF
+    LLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
+    GLDDDDDLLLLLLLLLLLLLLLLLLVVVIIHHZZRRLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLF
     WWWWWWWWWWWWWWWWWWWUUUUUWWWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWWWWWWYYWWWWWWWWWWWWW
     NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
