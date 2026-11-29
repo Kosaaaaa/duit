@@ -259,7 +259,7 @@ const NUMBER_SMALL: Color = Color::Indexed(144);
 const NUMBER_SMALL_LIGHT: Color = Color::Indexed(187);
 /// A size of a gigabyte or more.
 const NUMBER_LARGE: Color = Color::Indexed(215);
-/// Text that is less important than its row: an item count, a time, a flag that is no error, and
+/// Text that is less important than its row: an item count, a time, the `e` and `@` flags, and
 /// the name of an excluded entry.
 const DIM: Color = Color::Indexed(245);
 /// [`DIM`] on the selected row, lighter so that it reads on its background.
