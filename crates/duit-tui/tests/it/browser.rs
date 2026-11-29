@@ -1321,6 +1321,38 @@ fn quit_confirmation() {
 }
 
 #[test]
+fn quit_confirmation_cut_off() {
+    let tree = tree_of(SOURCE, false);
+    let options = BrowserOptions {
+        confirm_quit: true,
+        ..imported()
+    };
+    let keys = [Key::Char('q')];
+    // The window of 22 by 4 cells starts at the top left in both terminals, and the smaller one
+    // cuts off its right column and its bottom row rather than drawing its frame on its edge.
+    let (width, height) = (21, 3);
+    let cells = |screen: String| {
+        let lines: Vec<&str> = screen.lines().collect();
+        let rows = lines.len() / 2;
+        let text = lines[..height]
+            .iter()
+            .map(|line| line.chars().take(width + 1));
+        let modifiers = lines[rows..rows + height]
+            .iter()
+            .map(|line| line.chars().take(width));
+        text.chain(modifiers)
+            .map(String::from_iter)
+            .collect::<Vec<_>>()
+    };
+    let cut_off = cells(screen(&tree, root(&tree), &options, &keys, (21, 3)));
+    assert_eq!(cut_off[0], "\"┌── Confirm quit ────");
+    assert_eq!(
+        cut_off,
+        cells(screen(&tree, root(&tree), &options, &keys, (23, 5)))
+    );
+}
+
+#[test]
 fn quit_keys() {
     let tree = tree_of(SOURCE, false);
     let quits = |options: &BrowserOptions, keys: &[Key]| {
@@ -3532,7 +3564,7 @@ fn color_dark_info() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
     "   16.4 kB S   4.1 kB [###########] /src                                        "
-    "!   4.1 kB┌── Item info ───────────────────────────1:Info───2:Links──┐          "
+    "!   4.1 kB╭── Item info ───────────────────────────1:Info───2:Links──╮          "
     "e   4.1 kB│                                                          │          "
     "    4.1 kB│  Name: also-linked                                       │          "
     "H   4.1 kB│  Mode: -rw-r--r--  UID: 1000   GID: 1000                 │          "
@@ -3542,7 +3574,7 @@ fn color_dark_info() {
     "@   0.0  B│     Link count: 2      Inode: 104                        │          "
     "^   0.0  B│                                                          │          "
     "<   0.0  B│                             Press i to close this window │          "
-    ">   0.0  B└──────────────────────────────────────────────────────────┘          "
+    ">   0.0  B╰──────────────────────────────────────────────────────────╯          "
     "    0.0  B            [           ]  broken                                     "
     "*Total disk usage:  32.8 kB   Apparent size:   1.1 MB   Items: 15               "
     ...................................................B............................
@@ -3610,7 +3642,7 @@ fn color_dark_background_info() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
     "   16.4 kB S   4.1 kB [###########] /src                                        "
-    "!   4.1 kB┌── Item info ───────────────────────────1:Info───2:Links──┐          "
+    "!   4.1 kB╭── Item info ───────────────────────────1:Info───2:Links──╮          "
     "e   4.1 kB│                                                          │          "
     "    4.1 kB│  Name: also-linked                                       │          "
     "H   4.1 kB│  Mode: -rw-r--r--  UID: 1000   GID: 1000                 │          "
@@ -3620,7 +3652,7 @@ fn color_dark_background_info() {
     "@   0.0  B│     Link count: 2      Inode: 104                        │          "
     "^   0.0  B│                                                          │          "
     "<   0.0  B│                             Press i to close this window │          "
-    ">   0.0  B└──────────────────────────────────────────────────────────┘          "
+    ">   0.0  B╰──────────────────────────────────────────────────────────╯          "
     "    0.0  B            [           ]  broken                                     "
     "*Total disk usage:  32.8 kB   Apparent size:   1.1 MB   Items: 15               "
     ...................................................B............................
@@ -3693,7 +3725,7 @@ fn color_dark_info_links() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 16)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── Item info ───────────────────────────1:Info───2:Links──┐          "
+    "   16.0 Ki╭── Item info ───────────────────────────1:Info───2:Links──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│ */also-linked                                            │          "
     "    4.0 Ki│  src/linked                                              │          "
@@ -3705,7 +3737,7 @@ fn color_dark_info_links() {
     "^   0.0   │                                                          │          "
     "<   0.0   │                                                          │          "
     ">   0.0   │     2/2                     Press i to close this window │          "
-    "    0.0   └──────────────────────────────────────────────────────────┘          "
+    "    0.0   ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -3768,7 +3800,7 @@ fn color_dark_help() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Char('?')], (80, 18)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── ncdu help ────────────────1:Keys───2:Format───3:About──┐          "
+    "   16.0 Ki╭── ncdu help ────────────────1:Keys───2:Format───3:About──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│       up, k Move cursor up                               │          "
     "    4.0 Ki│     down, j Move cursor down                             │          "
@@ -3782,7 +3814,7 @@ fn color_dark_help() {
     ">   0.0   │           t Toggle dirs before files when sorting        │          "
     "    0.0   │                        -- more --                        │          "
     "          │                                         Press q to close │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -3851,7 +3883,7 @@ fn color_dark_background_help() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &[Key::Char('?')], (80, 18)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── ncdu help ────────────────1:Keys───2:Format───3:About──┐          "
+    "   16.0 Ki╭── ncdu help ────────────────1:Keys───2:Format───3:About──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│       up, k Move cursor up                               │          "
     "    4.0 Ki│     down, j Move cursor down                             │          "
@@ -3865,7 +3897,7 @@ fn color_dark_background_help() {
     ">   0.0   │           t Toggle dirs before files when sorting        │          "
     "    0.0   │                        -- more --                        │          "
     "          │                                         Press q to close │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -3935,7 +3967,7 @@ fn color_dark_help_format() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 18)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── ncdu help ────────────────1:Keys───2:Format───3:About──┐          "
+    "   16.0 Ki╭── ncdu help ────────────────1:Keys───2:Format───3:About──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│  X  [size] [graph] [file or directory]                   │          "
     "    4.0 Ki│   The X is only present in the following cases:          │          "
@@ -3949,7 +3981,7 @@ fn color_dark_help_format() {
     ">   0.0   │   ^ Excluded Linux pseudo-filesystem                     │          "
     "    0.0   │   H Same file was already counted (hard link)            │          "
     "          │                                         Press q to close │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4019,7 +4051,7 @@ fn color_dark_help_about() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 18)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── ncdu help ────────────────1:Keys───2:Format───3:About──┐          "
+    "   16.0 Ki╭── ncdu help ────────────────1:Keys───2:Format───3:About──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│                                                          │          "
     "    4.0 Ki│                                          NCurses         │          "
@@ -4033,7 +4065,7 @@ fn color_dark_help_about() {
     ">   0.0   │                                                          │          "
     "    0.0   │                                                          │          "
     "          │                                         Press q to close │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4111,7 +4143,7 @@ fn color_dark_background_info_links() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 16)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── Item info ───────────────────────────1:Info───2:Links──┐          "
+    "   16.0 Ki╭── Item info ───────────────────────────1:Info───2:Links──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│ */also-linked                                            │          "
     "    4.0 Ki│  src/linked                                              │          "
@@ -4123,7 +4155,7 @@ fn color_dark_background_info_links() {
     "^   0.0   │                                                          │          "
     "<   0.0   │                                                          │          "
     ">   0.0   │     2/2                     Press i to close this window │          "
-    "    0.0   └──────────────────────────────────────────────────────────┘          "
+    "    0.0   ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4187,7 +4219,7 @@ fn color_dark_background_help_format() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 18)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── ncdu help ────────────────1:Keys───2:Format───3:About──┐          "
+    "   16.0 Ki╭── ncdu help ────────────────1:Keys───2:Format───3:About──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│  X  [size] [graph] [file or directory]                   │          "
     "    4.0 Ki│   The X is only present in the following cases:          │          "
@@ -4201,7 +4233,7 @@ fn color_dark_background_help_format() {
     ">   0.0   │   ^ Excluded Linux pseudo-filesystem                     │          "
     "    0.0   │   H Same file was already counted (hard link)            │          "
     "          │                                         Press q to close │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4271,7 +4303,7 @@ fn color_dark_background_help_about() {
     assert_snapshot!(screen(&tree, root(&tree), &options, &keys, (80, 18)), @r#"
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
-    "   16.0 Ki┌── ncdu help ────────────────1:Keys───2:Format───3:About──┐          "
+    "   16.0 Ki╭── ncdu help ────────────────1:Keys───2:Format───3:About──╮          "
     "!   4.0 Ki│                                                          │          "
     "e   4.0 Ki│                                                          │          "
     "    4.0 Ki│                                          NCurses         │          "
@@ -4285,7 +4317,7 @@ fn color_dark_background_help_about() {
     ">   0.0   │                                                          │          "
     "    0.0   │                                                          │          "
     "          │                                         Press q to close │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
     ....BBBBBBBBBBBBBBBBBB..........................................................
@@ -4357,10 +4389,10 @@ fn color_dark_quit_confirmation() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
     "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 KiB             [####┌── Confirm quit ────┐                             "
+    "!   4.0 KiB             [####╭── Confirm quit ────╮                             "
     "e   4.0 KiB             [####│                    │                             "
     "    4.0 KiB             [####│ Really quit? (y/N) │                             "
-    "H   4.0 KiB             [####└────────────────────┘                             "
+    "H   4.0 KiB             [####╰────────────────────╯                             "
     "    0.0   B             [           ]  sparse                                   "
     "    0.0   B             [           ]  raw \xFF\xFE                             "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
@@ -4410,10 +4442,10 @@ fn color_dark_background_quit_confirmation() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
     "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 KiB             [####┌── Confirm quit ────┐                             "
+    "!   4.0 KiB             [####╭── Confirm quit ────╮                             "
     "e   4.0 KiB             [####│                    │                             "
     "    4.0 KiB             [####│ Really quit? (y/N) │                             "
-    "H   4.0 KiB             [####└────────────────────┘                             "
+    "H   4.0 KiB             [####╰────────────────────╯                             "
     "    0.0   B             [           ]  sparse                                   "
     "    0.0   B             [           ]  raw \xFF\xFE                             "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
@@ -4461,13 +4493,13 @@ fn color_dark_message() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
     "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki┌── Message ───────────────────────────────────────────────┐          "
+    "!   4.0 Ki╭── Message ───────────────────────────────────────────────╮          "
     "e   4.0 Ki│                                                          │          "
     "    4.0 Ki│ File deletion is disabled.                               │          "
     "H   4.0 Ki│ Re-run with --enable-delete to enable this option.       │          "
     "    0.0   │                                                          │          "
     "    0.0   │                                Press any key to continue │          "
-    "    0.0   └──────────────────────────────────────────────────────────┘rol \x01 é"
+    "    0.0   ╰──────────────────────────────────────────────────────────╯rol \x01 é"
     "@   0.0   B             [           ]  socket                                   "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
@@ -4520,13 +4552,13 @@ fn color_dark_background_message() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help         [imported]"
     "--- /home/user/project ---------------------------------------------------------"
     "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki┌── Message ───────────────────────────────────────────────┐          "
+    "!   4.0 Ki╭── Message ───────────────────────────────────────────────╮          "
     "e   4.0 Ki│                                                          │          "
     "    4.0 Ki│ File deletion is disabled.                               │          "
     "H   4.0 Ki│ Re-run with --enable-delete to enable this option.       │          "
     "    0.0   │                                                          │          "
     "    0.0   │                                Press any key to continue │          "
-    "    0.0   └──────────────────────────────────────────────────────────┘rol \x01 é"
+    "    0.0   ╰──────────────────────────────────────────────────────────╯rol \x01 é"
     "@   0.0   B             [           ]  socket                                   "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
     ...................................................B............................
@@ -4579,12 +4611,12 @@ fn color_dark_delete_confirmation() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help                   "
     "--- /home/user/project ---------------------------------------------------------"
     "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki┌── Confirm delete ────────────────────────────────────────┐          "
+    "!   4.0 Ki╭── Confirm delete ────────────────────────────────────────╮          "
     "e   4.0 Ki│ Are you sure you want to delete "src"                    │          "
     "    4.0 Ki│                 and all of its contents?                 │          "
     "H   4.0 Ki│                                                          │          "
     "    0.0   │              yes       no    don't ask me again          │          "
-    "    0.0   └──────────────────────────────────────────────────────────┘          "
+    "    0.0   ╰──────────────────────────────────────────────────────────╯          "
     "    0.0   B             [           ]  quote " backslash \...\x09 control \x01 é"
     "@   0.0   B             [           ]  socket                                   "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
@@ -4638,12 +4670,12 @@ fn color_dark_background_delete_confirmation() {
     "duit [VERSION] ~ Use the arrow keys to navigate, press ? for help                   "
     "--- /home/user/project ---------------------------------------------------------"
     "   16.0 KiB S   4.0 KiB [###########] /src                                      "
-    "!   4.0 Ki┌── Confirm delete ────────────────────────────────────────┐          "
+    "!   4.0 Ki╭── Confirm delete ────────────────────────────────────────╮          "
     "e   4.0 Ki│ Are you sure you want to delete "src"                    │          "
     "    4.0 Ki│                 and all of its contents?                 │          "
     "H   4.0 Ki│                                                          │          "
     "    0.0   │              yes       no    don't ask me again          │          "
-    "    0.0   └──────────────────────────────────────────────────────────┘          "
+    "    0.0   ╰──────────────────────────────────────────────────────────╯          "
     "    0.0   B             [           ]  quote " backslash \...\x09 control \x01 é"
     "@   0.0   B             [           ]  socket                                   "
     "*Total disk usage:  32.0 KiB   Apparent size:   1.0 MiB   Items: 15             "
@@ -4713,12 +4745,12 @@ fn color_dark_delete_progress() {
     "                                                                                "
     "                                                                                "
     "                                                                                "
-    "          ┌── Deleting... ───────────────────────────────────────────┐          "
+    "          ╭── Deleting... ───────────────────────────────────────────╮          "
     "          │                                                          │          "
     "          │ /top                                                     │          "
     "          │                                                          │          "
     "          │                                        Press q to abort  │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "                                                                                "
     "                                                                                "
     "                                                                                "
@@ -4789,12 +4821,12 @@ fn color_dark_background_delete_progress() {
     "                                                                                "
     "                                                                                "
     "                                                                                "
-    "          ┌── Deleting... ───────────────────────────────────────────┐          "
+    "          ╭── Deleting... ───────────────────────────────────────────╮          "
     "          │                                                          │          "
     "          │ /top                                                     │          "
     "          │                                                          │          "
     "          │                                        Press q to abort  │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "                                                                                "
     "                                                                                "
     "                                                                                "
@@ -4852,12 +4884,12 @@ fn color_dark_delete_error() {
     "                                                                                "
     "                                                                                "
     "                                                                                "
-    "          ┌── Error ─────────────────────────────────────────────────┐          "
+    "          ╭── Error ─────────────────────────────────────────────────╮          "
     "          │ Error deleting ro/b                                      │          "
     "          │   Access denied                                          │          "
     "          │                                                          │          "
     "          │             abort    ignore    ignore all                │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "                                                                                "
     "                                                                                "
     "                                                                                "
@@ -4914,12 +4946,12 @@ fn color_dark_background_delete_error() {
     "                                                                                "
     "                                                                                "
     "                                                                                "
-    "          ┌── Error ─────────────────────────────────────────────────┐          "
+    "          ╭── Error ─────────────────────────────────────────────────╮          "
     "          │ Error deleting ro/b                                      │          "
     "          │   Access denied                                          │          "
     "          │                                                          │          "
     "          │             abort    ignore    ignore all                │          "
-    "          └──────────────────────────────────────────────────────────┘          "
+    "          ╰──────────────────────────────────────────────────────────╯          "
     "                                                                                "
     "                                                                                "
     "                                                                                "

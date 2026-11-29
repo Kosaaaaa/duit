@@ -3,8 +3,10 @@ use std::iter;
 use std::mem::MaybeUninit;
 
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use ratatui::style::Color::Reset;
 use ratatui::style::{Color, Modifier, Style as StyleAttr};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, Widget};
 use unicode_width::UnicodeWidthChar;
 
 use crate::util::fmt5dec;
@@ -503,22 +505,29 @@ impl Window {
         if width < 6 || height < 3 {
             return window;
         }
-        for row in 0..height {
-            let (left, fill, right, fill_style) = match row {
-                0 => ('┌', '─', '┐', Style::Frame),
-                _ if row == height - 1 => ('└', '─', '┘', Style::Frame),
-                _ => ('│', ' ', '│', Style::Default),
-            };
-            window.text(buffer, row, 0, &left.to_string(), Style::Frame);
-            window.text(
-                buffer,
-                row,
-                1,
-                &fill.to_string().repeat((width - 2).into()),
-                fill_style,
-            );
-            window.text(buffer, row, width - 1, &right.to_string(), Style::Frame);
+        let area = Rect::new(window.x, window.y, width, height);
+        // A window larger than the screen keeps its size and position, so the edge of the screen
+        // cuts off its right and bottom sides. `Block` would draw them on the edge instead.
+        let mut borders = Borders::ALL;
+        if area.right() > buffer.area.right() {
+            borders.remove(Borders::RIGHT);
         }
+        if area.bottom() > buffer.area.bottom() {
+            borders.remove(Borders::BOTTOM);
+        }
+        let border_type = match scheme {
+            ColorScheme::Off => BorderType::Plain,
+            ColorScheme::Dark | ColorScheme::DarkBackground => BorderType::Rounded,
+        };
+        Clear.render(area, buffer);
+        Block::new()
+            .borders(borders)
+            .border_type(border_type)
+            .border_style(scheme.style(Style::Frame))
+            .style(scheme.style(Style::Default))
+            .render(area, buffer);
+        // ncdu draws the title at the fourth column, where a title of `Block` would start at the
+        // second.
         window.text(buffer, 0, 3, &format!(" {title} "), Style::BoxTitle);
         window
     }
