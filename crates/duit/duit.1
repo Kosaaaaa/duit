@@ -432,6 +432,11 @@ and
 take their colors from the 256-color palette of the terminal.
 They color the header and footer bars, keys, numbers, directories, flags, the
 usage bar, and the titles and frames of windows.
+In the header, the mode of the browser is a colored tag, the line below it is
+drawn with box-drawing characters, and the parents of the current directory are
+dim.
+In the footer, the labels are dim, the values are highlighted, and the label of
+the size that the listing shows stays bold.
 A size is colored by its unit: dim up to kilobytes, plain for megabytes, and
 highlighted from gigabytes up.
 Errors, excluded entries, and hard links each have a flag color of their own,

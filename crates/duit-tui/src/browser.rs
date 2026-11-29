@@ -432,7 +432,7 @@ impl Loading<'_> {
         draw_header(buffer, self.path, self.from_file, self.options);
         let footer = height.saturating_sub(1);
         draw_line(buffer, 0, footer, ' ', width, style(Style::Hd));
-        let x = draw_text(buffer, 0, footer, " Loading... ", style(Style::Hd));
+        let x = draw_text(buffer, 0, footer, " Loading... ", style(Style::DimHd));
         draw_text(
             buffer,
             x,
@@ -489,20 +489,30 @@ fn draw_header(buffer: &mut Buffer, path: &[u8], from_file: bool, options: &Brow
     };
     if let Some(mode) = mode {
         let x = width.saturating_sub(u16::try_from(mode.len()).unwrap_or(width));
-        draw_text(buffer, x, 0, mode, style(Style::Hd));
+        draw_text(buffer, x, 0, mode, style(Style::ModeHd));
     }
 
-    draw_line(buffer, 0, 1, '-', width, style(Style::Default));
+    let rule = match options.color {
+        ColorScheme::Off => '-',
+        ColorScheme::Dark | ColorScheme::DarkBackground => '─',
+    };
+    draw_line(buffer, 0, 1, rule, width, style(Style::Frame));
     let path = to_utf8(path);
+    let path = shorten(&path, width.saturating_sub(5).into());
+    let (parents, name) = split_last_name(&path);
     let x = draw_text(buffer, 3, 1, " ", style(Style::Default));
-    let x = draw_text(
-        buffer,
-        x,
-        1,
-        &shorten(&path, width.saturating_sub(5).into()),
-        style(Style::Dir),
-    );
+    let x = draw_text(buffer, x, 1, parents, style(Style::Dim));
+    let x = draw_text(buffer, x, 1, name, style(Style::Dir));
     draw_text(buffer, x, 1, " ", style(Style::Default));
+}
+
+/// Split `path` after its last `/` into its parents and its last name. A path without a `/`, or
+/// one that ends in a `/`, such as the root, is a name of its own.
+fn split_last_name(path: &str) -> (&str, &str) {
+    match path.rfind('/') {
+        Some(index) if index + 1 < path.len() => path.split_at(index + 1),
+        Some(_) | None => ("", path),
+    }
 }
 
 impl Browser {
@@ -1229,10 +1239,11 @@ impl Browser {
 
         let footer = height.saturating_sub(1);
         draw_line(buffer, 0, footer, ' ', width, style(Style::Hd));
+        let label_style = Style::DimHd;
         let (disk_usage_style, apparent_size_style) = if options.show_blocks {
-            (Style::BoldHd, Style::Hd)
+            (Style::BoldHd, label_style)
         } else {
-            (Style::Hd, Style::BoldHd)
+            (label_style, Style::BoldHd)
         };
         let x = draw_text(
             buffer,
@@ -1280,7 +1291,7 @@ impl Browser {
             scheme,
             Bg::Hd,
         );
-        let x = draw_text(buffer, x, footer, "   Items: ", style(Style::Hd));
+        let x = draw_text(buffer, x, footer, "   Items: ", style(label_style));
         draw_text(
             buffer,
             x,
@@ -1942,7 +1953,7 @@ impl Row<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{dirname, format_item_count, join_path};
+    use super::{dirname, format_item_count, join_path, split_last_name};
 
     #[test]
     fn item_counts() {
@@ -1988,6 +1999,20 @@ mod tests {
         assert_eq!(joined(b"/home/", b"/user"), "/home/user");
         assert_eq!(joined(b"/home", b""), "/home");
         assert_eq!(joined(b"", b"user"), "user");
+    }
+
+    #[test]
+    fn split_paths() {
+        assert_eq!(
+            split_last_name("/home/user/project"),
+            ("/home/user/", "project")
+        );
+        assert_eq!(split_last_name("/data"), ("/", "data"));
+        assert_eq!(split_last_name("/ho...ject"), ("/", "ho...ject"));
+        assert_eq!(split_last_name("/"), ("", "/"));
+        assert_eq!(split_last_name("/home/user/"), ("", "/home/user/"));
+        assert_eq!(split_last_name("project"), ("", "project"));
+        assert_eq!(split_last_name(""), ("", ""));
     }
 
     #[test]
