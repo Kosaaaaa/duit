@@ -66,7 +66,21 @@ fn color_code(color: Color) -> char {
         | Color::LightMagenta
         | Color::LightCyan
         | Color::White
-        | Color::Rgb(..)
-        | Color::Indexed(_) => '?',
+        | Color::Rgb(..) => '?',
+        Color::Indexed(index) => match index {
+            24 => 'N',
+            75 => 'B',
+            117 => 'C',
+            170 => 'M',
+            203 => 'R',
+            214 => 'O',
+            222 => 'Y',
+            235 => 'K',
+            239 => 'S',
+            244 => 'F',
+            252 => 'L',
+            255 => 'W',
+            _ => '?',
+        },
     }
 }
