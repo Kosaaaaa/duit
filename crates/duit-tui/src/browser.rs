@@ -11,7 +11,10 @@ use duit_model::{
 };
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use ratatui::style::Style as StyleAttr;
+use ratatui::symbols::{block, line};
+use ratatui::widgets::{Scrollbar, ScrollbarOrientation, ScrollbarState, StatefulWidget};
 
 use crate::delete::Deletion;
 use crate::terminal::Key;
@@ -1174,13 +1177,18 @@ impl Browser {
 
         draw_header(buffer, &self.path, self.reads_file(), options);
 
-        let rows = usize::from(height.saturating_sub(3));
+        let listing_height = height.saturating_sub(3);
+        let rows = usize::from(listing_height);
         if self.cursor < self.top {
             self.top = self.cursor;
         }
         if self.cursor >= self.top + rows {
             self.top = self.cursor + 1 - rows;
         }
+        let scrollbar = match scheme {
+            ColorScheme::Off => false,
+            ColorScheme::Dark | ColorScheme::DarkBackground => width > 0 && self.items.len() > rows,
+        };
         for (y, index) in (2..).zip(self.top..self.items.len()).take(rows) {
             let row = Row {
                 browser: self,
@@ -1189,6 +1197,7 @@ impl Browser {
                 y,
                 x: 0,
                 width,
+                scrollbar,
                 item: self.items[index],
                 bg: if index == self.cursor {
                     Bg::Sel
@@ -1197,6 +1206,25 @@ impl Browser {
                 },
             };
             row.draw(buffer);
+        }
+        if scrollbar {
+            // Each position of the scrollbar is a row that the listing can start at, so the thumb
+            // covers the share of the entries that is on screen.
+            let mut state = ScrollbarState::new(self.items.len() - rows + 1)
+                .viewport_content_length(rows)
+                .position(self.top);
+            Scrollbar::new(ScrollbarOrientation::VerticalRight)
+                .begin_symbol(None)
+                .end_symbol(None)
+                .track_symbol(Some(line::VERTICAL))
+                .thumb_symbol(block::FULL)
+                .track_style(style(Style::ScrollbarTrack))
+                .thumb_style(style(Style::ScrollbarThumb))
+                .render(
+                    Rect::new(width - 1, 2, 1, listing_height),
+                    buffer,
+                    &mut state,
+                );
         }
 
         let footer = height.saturating_sub(1);
@@ -1674,6 +1702,8 @@ struct Row<'a> {
     y: u16,
     x: u16,
     width: u16,
+    /// Whether the scrollbar takes the last column, which the name then leaves free.
+    scrollbar: bool,
     item: Option<EntryId>,
     bg: Bg,
 }
@@ -1903,7 +1933,9 @@ impl Row<'_> {
         let prefix = if is_directory(kind) { "/" } else { " " };
         let x = draw_text(buffer, self.x, self.y, prefix, style);
         let name = to_utf8(self.tree.name(item));
-        let width = self.remaining().saturating_sub(1);
+        let width = self
+            .remaining()
+            .saturating_sub(1 + u16::from(self.scrollbar));
         draw_text(buffer, x, self.y, &shorten(&name, width.into()), style);
     }
 }

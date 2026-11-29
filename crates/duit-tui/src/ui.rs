@@ -198,6 +198,10 @@ pub(crate) enum Style {
     /// A cell of the usage bar.
     Graph(Heat),
     GraphSel(Heat),
+    /// The part of the scrollbar of the listing that the rows on screen do not cover.
+    ScrollbarTrack,
+    /// The part of the scrollbar of the listing that the rows on screen cover.
+    ScrollbarThumb,
 }
 
 /// The color of a cell of the usage bar, which grows from green at its left end through yellow to
@@ -368,6 +372,8 @@ impl Style {
             Self::FlagLinkSel => StyleDef::on(PLAIN_REVERSE, FLAG_LINK, SELECTED, NONE),
             Self::Graph(heat) => StyleDef::on_screen(PLAIN, heat.color(), NONE),
             Self::GraphSel(heat) => StyleDef::on(PLAIN_REVERSE, heat.color(), SELECTED, NONE),
+            Self::ScrollbarTrack => StyleDef::on_screen(PLAIN, FRAME, NONE),
+            Self::ScrollbarThumb => StyleDef::on_screen(PLAIN, TEXT, NONE),
         }
     }
 }
@@ -435,7 +441,9 @@ impl Bg {
                 | Style::FlagLink
                 | Style::FlagLinkSel
                 | Style::Graph(_)
-                | Style::GraphSel(_)),
+                | Style::GraphSel(_)
+                | Style::ScrollbarTrack
+                | Style::ScrollbarThumb),
             )
             | (
                 Self::Sel,
@@ -458,7 +466,9 @@ impl Bg {
                 | Style::FlagSel
                 | Style::FlagExcludedSel
                 | Style::FlagLinkSel
-                | Style::GraphSel(_)),
+                | Style::GraphSel(_)
+                | Style::ScrollbarTrack
+                | Style::ScrollbarThumb),
             ) => style,
         }
     }
