@@ -173,6 +173,8 @@ pub(crate) enum Style {
     BoxTitle,
     Frame,
     Hd,
+    /// The mode of the browser in the header: `[readonly]`, `[imported]`, or `[from file]`.
+    ModeHd,
     Sel,
     Num,
     NumHd,
@@ -184,6 +186,7 @@ pub(crate) enum Style {
     NumLargeHd,
     NumLargeSel,
     Dim,
+    DimHd,
     DimSel,
     Key,
     KeyHd,
@@ -289,6 +292,11 @@ const TEXT: Color = Color::Indexed(252);
 const BAR: Color = Color::Indexed(24);
 /// The text of the header and the footer.
 const BAR_TEXT: Color = Color::Indexed(255);
+/// A label of the footer, dimmer than [`BAR_TEXT`] and than the numbers on the bars, and still
+/// readable on [`BAR`].
+const BAR_DIM: Color = Color::Indexed(250);
+/// The background of the mode tag in the header, on which it draws [`SCREEN`].
+const MODE: Color = Color::Indexed(215);
 /// The background of the selected row, muted so that each column keeps its own color on it.
 const SELECTED: Color = Color::Indexed(239);
 const TITLE: Color = Color::Indexed(117);
@@ -344,6 +352,7 @@ impl Style {
             Self::BoxTitle => StyleDef::on_screen(PLAIN_BOLD, TITLE, BOLD),
             Self::Frame => StyleDef::on_screen(PLAIN, FRAME, NONE),
             Self::Hd => StyleDef::on(PLAIN_REVERSE, BAR_TEXT, BAR, NONE),
+            Self::ModeHd => StyleDef::on(PLAIN_REVERSE, SCREEN, MODE, BOLD),
             Self::Sel => StyleDef {
                 off: PLAIN_REVERSE,
                 dark: attr(Reset, SELECTED, NONE),
@@ -359,6 +368,7 @@ impl Style {
             Self::NumLargeHd => StyleDef::on(PLAIN_REVERSE, NUMBER_LARGE, BAR, BOLD),
             Self::NumLargeSel => StyleDef::on(PLAIN_REVERSE, NUMBER_LARGE, SELECTED, BOLD),
             Self::Dim => StyleDef::on_screen(PLAIN, DIM, NONE),
+            Self::DimHd => StyleDef::on(PLAIN_REVERSE, BAR_DIM, BAR, NONE),
             Self::DimSel => StyleDef::on(PLAIN_REVERSE, DIM_SELECTED, SELECTED, NONE),
             Self::Key => StyleDef::on_screen(PLAIN_BOLD, KEY, BOLD),
             Self::KeyHd => StyleDef::on(PLAIN_BOLD_REVERSE, KEY, BAR, BOLD),
@@ -400,6 +410,7 @@ impl Bg {
     pub(crate) const fn fg(self, style: Style) -> Style {
         match (self, style) {
             (Self::Hd, Style::Default) => Style::Hd,
+            (Self::Hd, Style::Dim) => Style::DimHd,
             (Self::Hd, Style::Key) => Style::KeyHd,
             (Self::Hd, Style::Num) => Style::NumHd,
             (Self::Hd, Style::NumLarge) => Style::NumLargeHd,
@@ -429,9 +440,10 @@ impl Bg {
                 | Style::NumSmallSel
                 | Style::NumLargeHd
                 | Style::NumLargeSel
-                | Style::Dim
+                | Style::DimHd
                 | Style::DimSel
                 | Style::KeyHd
+                | Style::ModeHd
                 | Style::Dir
                 | Style::DirSel
                 | Style::Flag
@@ -459,9 +471,11 @@ impl Bg {
                 | Style::NumSmallSel
                 | Style::NumLargeHd
                 | Style::NumLargeSel
+                | Style::DimHd
                 | Style::DimSel
                 | Style::Key
                 | Style::KeyHd
+                | Style::ModeHd
                 | Style::DirSel
                 | Style::FlagSel
                 | Style::FlagExcludedSel
