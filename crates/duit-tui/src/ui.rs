@@ -250,6 +250,7 @@ impl Style {
         const PLAIN: StyleAttr = attr(Reset, Reset, NONE);
         const PLAIN_BOLD: StyleAttr = attr(Reset, Reset, BOLD);
         const PLAIN_REVERSE: StyleAttr = attr(Reset, Reset, REVERSE);
+        const PLAIN_BOLD_REVERSE: StyleAttr = attr(Reset, Reset, BOLD_REVERSE);
         match self {
             Self::Default => StyleDef {
                 off: PLAIN,
@@ -261,7 +262,7 @@ impl Style {
                 dark: PLAIN_BOLD,
                 dark_background: attr(TEXT, SCREEN, BOLD),
             },
-            Self::BoldHd => StyleDef::on(attr(Reset, Reset, BOLD_REVERSE), BAR_TEXT, BAR, BOLD),
+            Self::BoldHd => StyleDef::on(PLAIN_BOLD_REVERSE, BAR_TEXT, BAR, BOLD),
             Self::BoxTitle => StyleDef::on_screen(PLAIN_BOLD, TITLE, BOLD),
             Self::Frame => StyleDef::on_screen(PLAIN, FRAME, NONE),
             Self::Hd => StyleDef::on(PLAIN_REVERSE, BAR_TEXT, BAR, NONE),
@@ -274,7 +275,7 @@ impl Style {
             Self::NumHd => StyleDef::on(PLAIN_REVERSE, NUMBER, BAR, BOLD),
             Self::NumSel => StyleDef::on(PLAIN_REVERSE, NUMBER, SELECTED, BOLD),
             Self::Key => StyleDef::on_screen(PLAIN_BOLD, KEY, BOLD),
-            Self::KeyHd => StyleDef::on(attr(Reset, Reset, BOLD_REVERSE), KEY, BAR, BOLD),
+            Self::KeyHd => StyleDef::on(PLAIN_BOLD_REVERSE, KEY, BAR, BOLD),
             Self::Dir => StyleDef::on_screen(PLAIN, DIRECTORY, BOLD),
             Self::DirSel => StyleDef::on(PLAIN_REVERSE, DIRECTORY, SELECTED, BOLD),
             Self::Flag => StyleDef::on_screen(PLAIN, FLAG, NONE),
