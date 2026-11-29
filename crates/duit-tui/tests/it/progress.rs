@@ -121,15 +121,15 @@ fn running_error() {
     ................................................................................
     ..................................................................B.............
     ................................................................................
-    ......bbbbbbbbbbbbb.............................................................
-    ................................................................................
-    ..................y....................yyyyy....................................
-    ................................................................................
-    ................................................................................
-    ................................................................................
-    ................................................................................
-    ..................................................................y.............
-    ................................................................................
+    ...FFFCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..
+    ...F.........................................................................F..
+    ...F..............Y....................YYYYY.................................F..
+    ...F.........................................................................F..
+    ...F.........................................................................F..
+    ...F.........................................................................F..
+    ...F.........................................................................F..
+    ...F..............................................................O..........F..
+    ...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..
     ................................................................................
     ................................................................................
     ................................................................................
@@ -385,18 +385,18 @@ fn error() {
     ............................................................
     ............................................................
     ............................................................
-    wwwwwwbbbbbbbbbbbbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-    wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-    wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-    wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-    wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-    wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+    LLLFFFCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLL
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     "#);
     assert_eq!(
         screen.key_input(&state, Key::Other, &options),
@@ -445,5 +445,263 @@ fn steps() {
     "                                             "
     "                                             "
     "                                             "
+    "#);
+}
+
+#[test]
+fn color_dark_background_running() {
+    let mut screen = ScanScreen::new(UPDATE_DELAY);
+    let options = BrowserOptions {
+        color: ColorScheme::DarkBackground,
+        ..BrowserOptions::default()
+    };
+    let terminal = draw(&mut screen, &RUNNING, &options, (80, 24));
+    assert_snapshot!(render(&terminal), @r#"
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "   ┌── Scanning... ──────────────────────────────────────────────────────────┐  "
+    "   │                                                                         │  "
+    "   │ Total items: 1,234          size:   1.0 GiB                             │  "
+    "   │   /root/sub                                                             │  "
+    "   │                                                                         │  "
+    "   │                                                                         │  "
+    "   │                                                                         │  "
+    "   │ Sc                                                     Press q to abort │  "
+    "   └─────────────────────────────────────────────────────────────────────────┘  "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    "                                                                                "
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ......BBBBBBBBBBBBB.............................................................
+    ................................................................................
+    ..................BBBBB................BBBBB....................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ..................................................................B.............
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    ................................................................................
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLFFFCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLYYYYYLLLLLLLLLLLLLLLLYYYYYLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLL
+    LLLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLOLLLLLLLLLLFLL
+    LLLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    "#);
+}
+
+#[test]
+fn color_dark_error() {
+    let path = [b"/\xff".as_slice(), &[b'a'; 100]].concat();
+    let state = ScanState::Error { path: &path };
+    let mut screen = ScanScreen::new(UPDATE_DELAY);
+    let options = BrowserOptions {
+        color: ColorScheme::Dark,
+        ..BrowserOptions::default()
+    };
+    let terminal = draw(&mut screen, &state, &options, (60, 6));
+    assert_snapshot!(render(&terminal), @r#"
+    "   ┌── Scan error ───────────────────────────────────────┐  "
+    "   │                                                     │  "
+    "   │ Unable to open directory:                           │  "
+    "   │   /\xFFaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaa     │  "
+    "   │                           Press any key to continue │  "
+    "   └─────────────────────────────────────────────────────┘  "
+    ......BBBBBBBBBBBB..........................................
+    ............................................................
+    ............................................................
+    ............................................................
+    ............................................................
+    ............................................................
+    ...FFFCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..
+    ...F.....................................................F..
+    ...F.....................................................F..
+    ...F.....................................................F..
+    ...F.....................................................F..
+    ...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..
+    ............................................................
+    ............................................................
+    ............................................................
+    ............................................................
+    ............................................................
+    ............................................................
+    "#);
+}
+
+#[test]
+fn color_dark_steps() {
+    let mut screen = ScanScreen::new(UPDATE_DELAY);
+    let options = BrowserOptions {
+        color: ColorScheme::Dark,
+        ..BrowserOptions::default()
+    };
+    let mut rendered = String::new();
+    for state in [
+        ScanState::Zeroing,
+        ScanState::CountingHardLinks {
+            done: 1234,
+            total: 5678,
+        },
+    ] {
+        let terminal = draw(&mut screen, &state, &options, (45, 4));
+        let _ = write!(rendered, "{state:?}:\n{}", render(&terminal));
+    }
+    assert_snapshot!(rendered, @r#"
+    Zeroing:
+    "  ┌── Initializing ──────────────────────┐   "
+    "  │                                      │   "
+    "  │ Clearing directory counts...         │   "
+    "  └──────────────────────────────────────┘   "
+    .....BBBBBBBBBBBBBB..........................
+    .............................................
+    .............................................
+    .............................................
+    ..FFFCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFF...
+    ..F......................................F...
+    ..F......................................F...
+    ..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...
+    .............................................
+    .............................................
+    .............................................
+    .............................................
+    CountingHardLinks { done: 1234, total: 5678 }:
+    "  ┌── Finalizing ────────────────────────┐   "
+    "  │                                      │   "
+    "  │ Counting hardlinks... 1,234 / 5,678  │   "
+    "  └──────────────────────────────────────┘   "
+    .....BBBBBBBBBBBB............................
+    .............................................
+    ..........................BBBBB...BBBBB......
+    .............................................
+    ..FFFCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFF...
+    ..F......................................F...
+    ..F.......................YYYYY...YYYYY..F...
+    ..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...
+    .............................................
+    .............................................
+    .............................................
+    .............................................
+    "#);
+}
+
+#[test]
+fn color_dark_background_steps() {
+    let mut screen = ScanScreen::new(UPDATE_DELAY);
+    let options = BrowserOptions {
+        color: ColorScheme::DarkBackground,
+        ..BrowserOptions::default()
+    };
+    let mut rendered = String::new();
+    for state in [
+        ScanState::Zeroing,
+        ScanState::CountingHardLinks {
+            done: 1234,
+            total: 5678,
+        },
+    ] {
+        let terminal = draw(&mut screen, &state, &options, (45, 4));
+        let _ = write!(rendered, "{state:?}:\n{}", render(&terminal));
+    }
+    assert_snapshot!(rendered, @r#"
+    Zeroing:
+    "  ┌── Initializing ──────────────────────┐   "
+    "  │                                      │   "
+    "  │ Clearing directory counts...         │   "
+    "  └──────────────────────────────────────┘   "
+    .....BBBBBBBBBBBBBB..........................
+    .............................................
+    .............................................
+    .............................................
+    LLFFFCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFLLL
+    LLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLL
+    LLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLL
+    LLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLLL
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    CountingHardLinks { done: 1234, total: 5678 }:
+    "  ┌── Finalizing ────────────────────────┐   "
+    "  │                                      │   "
+    "  │ Counting hardlinks... 1,234 / 5,678  │   "
+    "  └──────────────────────────────────────┘   "
+    .....BBBBBBBBBBBB............................
+    .............................................
+    ..........................BBBBB...BBBBB......
+    .............................................
+    LLFFFCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFLLL
+    LLFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLFLLL
+    LLFLLLLLLLLLLLLLLLLLLLLLLLYYYYYLLLYYYYYLLFLLL
+    LLFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLLL
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
     "#);
 }

@@ -412,6 +412,24 @@ for a variation of the
 .Ar dark
 color scheme that also works in terminals with a light background.
 .Pp
+Both
+.Ar dark
+and
+.Ar dark\-bg
+take their colors from the 256-color palette of the terminal.
+They color the header and footer bars, keys, numbers, directories, flags, the
+usage bar, and the titles and frames of windows.
+The selected row has a muted background, on which each column keeps its own
+color.
+.Ar dark
+draws on the background of the terminal, which it takes to be dark, and
+.Ar dark\-bg
+draws on a dark background of its own.
+.Ar off
+draws the screen as
+.Xr ncdu 1
+does without colors.
+.Pp
 The default is
 .Ar off .
 .El
