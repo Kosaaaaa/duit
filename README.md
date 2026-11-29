@@ -22,7 +22,7 @@ JSON export or reads a binary export straight from the file. In the browser, `r`
 directory, `d` deletes an entry, or runs the `--delete-command` on it, after a confirmation, and `b`
 spawns a shell. `-r`, `-rr`, and the enable and disable flags turn these actions off. `-o-` still
 writes ncdu's JSON export, `-c` compresses it, and `-O` writes the binary export, so with `-f` duit
-also converts between formats. 0.2.0 is the latest release, and [CHANGELOG.md](CHANGELOG.md) lists
+also converts between formats. 0.3.0 is the latest release, and [CHANGELOG.md](CHANGELOG.md) lists
 what each release contains. See [PLAN.md](PLAN.md) for the architecture and the milestones.
 
 ## 📦 Installation

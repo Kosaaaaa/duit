@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+Released on 2026-11-29.
+
+`--color dark` and `--color dark-bg` give duit a look of its own, drawn with colors from the 256-color palette, which terminals without 24-bit color draw too. `--color off`, the default, draws every screen as 0.2.0 does, which is what ncdu 2.9.2 draws. No flag, option, or key is added, and every screen keeps its columns and its information. In both dark schemes:
+
+- A size is colored by its unit: dim up to `KiB`, plain for `MiB`, and highlighted from `GiB` up. Errors, excluded entries, and hard links each have a flag color of their own, and the other flags, the item counts, the modification times, and the names of excluded entries are dim.
+- Each cell of the usage bar is colored by its position, from green at the left through yellow to red at the right end, so only the largest entries of a directory reach red. Without a `--graph-style`, the bar is drawn as `eighth-block`. A `--graph-style` on the command line or in a config file wins, before or after `--color`.
+- Every window (quit, help, info, message, delete, and scan progress) has a dim frame with rounded corners.
+- A listing with more entries than fit on the screen has a scrollbar in its last column, and its names are shortened one column earlier to leave room for it.
+- In the header, the mode (`[readonly]`, `[imported]`, `[from file]`) is a colored tag, the rule below it is drawn with `─`, and the parents of the path are dim. In the footer, the labels are dim, the values are highlighted, and the label of the size that the listing shows stays bold.
+- The selected row has a muted background, on which each column keeps its own color. `dark` draws on the background of the terminal, which it takes to be dark, and `dark-bg` on a dark background of its own.
+
+`duit.1` describes both schemes. The linker order file of the macOS binaries is regenerated for this version.
+
 ## 0.2.0
 
 Released on 2026-11-29.
