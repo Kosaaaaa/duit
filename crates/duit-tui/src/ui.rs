@@ -3,7 +3,7 @@ use std::iter;
 use std::mem::MaybeUninit;
 
 use ratatui::buffer::Buffer;
-use ratatui::style::Color::{Black, Blue, Cyan, Gray, Green, Magenta, Red, Reset, Yellow};
+use ratatui::style::Color::Reset;
 use ratatui::style::{Color, Modifier, Style as StyleAttr};
 use unicode_width::UnicodeWidthChar;
 
@@ -165,6 +165,7 @@ pub(crate) enum Style {
     Bold,
     BoldHd,
     BoxTitle,
+    Frame,
     Hd,
     Sel,
     Num,
@@ -180,9 +181,10 @@ pub(crate) enum Style {
     GraphSel,
 }
 
-/// The colors and attributes of a [`Style`] in one [`ColorScheme`], as `StyleAttr` in `ui.zig`.
-/// The colors are those of ncurses: [`Color::Reset`] is the default color of the terminal, and
-/// [`Color::Gray`] is `COLOR_WHITE`.
+/// The colors and attributes of a [`Style`] in one [`ColorScheme`]. The `off` column is that of
+/// `StyleAttr` in `ui.zig` and uses no color. The `dark` and `dark_background` columns use the
+/// 256-color palette (`Color::Indexed`), which needs no detection of the terminal. [`Color::Reset`]
+/// is the default color of the terminal, which `dark` draws on.
 ///
 /// The result replaces the colors and every attribute of a cell, as ncurses `attr_set` does,
 /// rather than adding to them.
@@ -200,98 +202,86 @@ struct StyleDef {
     dark_background: StyleAttr,
 }
 
+impl StyleDef {
+    /// A style that draws `fg` on the background of the terminal with `dark`, and on the background
+    /// of its own with `dark_background`.
+    const fn on_screen(off: StyleAttr, fg: Color, modifier: Modifier) -> Self {
+        Self {
+            off,
+            dark: attr(fg, Reset, modifier),
+            dark_background: attr(fg, SCREEN, modifier),
+        }
+    }
+
+    /// A style that draws `fg` on the background `bg` in both dark schemes.
+    const fn on(off: StyleAttr, fg: Color, bg: Color, modifier: Modifier) -> Self {
+        Self {
+            off,
+            dark: attr(fg, bg, modifier),
+            dark_background: attr(fg, bg, modifier),
+        }
+    }
+}
+
+/// The background of `dark_background`.
+const SCREEN: Color = Color::Indexed(235);
+/// The text of `dark_background`.
+const TEXT: Color = Color::Indexed(252);
+/// The background of the header and the footer.
+const BAR: Color = Color::Indexed(24);
+/// The text of the header and the footer.
+const BAR_TEXT: Color = Color::Indexed(255);
+/// The background of the selected row, muted so that each column keeps its own color on it.
+const SELECTED: Color = Color::Indexed(239);
+const TITLE: Color = Color::Indexed(117);
+const FRAME: Color = Color::Indexed(244);
+const NUMBER: Color = Color::Indexed(222);
+const KEY: Color = Color::Indexed(214);
+const DIRECTORY: Color = Color::Indexed(75);
+const FLAG: Color = Color::Indexed(203);
+const GRAPH: Color = Color::Indexed(170);
+
 impl Style {
     const fn definition(self) -> StyleDef {
         const NONE: Modifier = Modifier::empty();
         const BOLD: Modifier = Modifier::BOLD;
         const REVERSE: Modifier = Modifier::REVERSED;
         const BOLD_REVERSE: Modifier = Modifier::BOLD.union(Modifier::REVERSED);
+        const PLAIN: StyleAttr = attr(Reset, Reset, NONE);
+        const PLAIN_BOLD: StyleAttr = attr(Reset, Reset, BOLD);
+        const PLAIN_REVERSE: StyleAttr = attr(Reset, Reset, REVERSE);
+        const PLAIN_BOLD_REVERSE: StyleAttr = attr(Reset, Reset, BOLD_REVERSE);
         match self {
             Self::Default => StyleDef {
-                off: attr(Reset, Reset, NONE),
-                dark: attr(Reset, Reset, NONE),
-                dark_background: attr(Gray, Black, NONE),
+                off: PLAIN,
+                dark: PLAIN,
+                dark_background: attr(TEXT, SCREEN, NONE),
             },
             Self::Bold => StyleDef {
-                off: attr(Reset, Reset, BOLD),
-                dark: attr(Reset, Reset, BOLD),
-                dark_background: attr(Gray, Black, BOLD),
+                off: PLAIN_BOLD,
+                dark: PLAIN_BOLD,
+                dark_background: attr(TEXT, SCREEN, BOLD),
             },
-            Self::BoldHd => StyleDef {
-                off: attr(Reset, Reset, BOLD_REVERSE),
-                dark: attr(Black, Cyan, BOLD),
-                dark_background: attr(Black, Cyan, BOLD),
-            },
-            Self::BoxTitle => StyleDef {
-                off: attr(Reset, Reset, BOLD),
-                dark: attr(Blue, Reset, BOLD),
-                dark_background: attr(Blue, Black, BOLD),
-            },
-            Self::Hd => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Black, Cyan, NONE),
-                dark_background: attr(Black, Cyan, NONE),
-            },
+            Self::BoldHd => StyleDef::on(PLAIN_BOLD_REVERSE, BAR_TEXT, BAR, BOLD),
+            Self::BoxTitle => StyleDef::on_screen(PLAIN_BOLD, TITLE, BOLD),
+            Self::Frame => StyleDef::on_screen(PLAIN, FRAME, NONE),
+            Self::Hd => StyleDef::on(PLAIN_REVERSE, BAR_TEXT, BAR, NONE),
             Self::Sel => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Gray, Green, BOLD),
-                dark_background: attr(Gray, Green, BOLD),
+                off: PLAIN_REVERSE,
+                dark: attr(Reset, SELECTED, NONE),
+                dark_background: attr(TEXT, SELECTED, NONE),
             },
-            Self::Num => StyleDef {
-                off: attr(Reset, Reset, NONE),
-                dark: attr(Yellow, Reset, BOLD),
-                dark_background: attr(Yellow, Black, BOLD),
-            },
-            Self::NumHd => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Yellow, Cyan, BOLD),
-                dark_background: attr(Yellow, Cyan, BOLD),
-            },
-            Self::NumSel => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Yellow, Green, BOLD),
-                dark_background: attr(Yellow, Green, BOLD),
-            },
-            Self::Key => StyleDef {
-                off: attr(Reset, Reset, BOLD),
-                dark: attr(Yellow, Reset, BOLD),
-                dark_background: attr(Yellow, Black, BOLD),
-            },
-            Self::KeyHd => StyleDef {
-                off: attr(Reset, Reset, BOLD_REVERSE),
-                dark: attr(Yellow, Cyan, BOLD),
-                dark_background: attr(Yellow, Cyan, BOLD),
-            },
-            Self::Dir => StyleDef {
-                off: attr(Reset, Reset, NONE),
-                dark: attr(Blue, Reset, BOLD),
-                dark_background: attr(Blue, Black, BOLD),
-            },
-            Self::DirSel => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Blue, Green, BOLD),
-                dark_background: attr(Blue, Green, BOLD),
-            },
-            Self::Flag => StyleDef {
-                off: attr(Reset, Reset, NONE),
-                dark: attr(Red, Reset, NONE),
-                dark_background: attr(Red, Black, NONE),
-            },
-            Self::FlagSel => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Red, Green, NONE),
-                dark_background: attr(Red, Green, NONE),
-            },
-            Self::Graph => StyleDef {
-                off: attr(Reset, Reset, NONE),
-                dark: attr(Magenta, Reset, NONE),
-                dark_background: attr(Magenta, Black, NONE),
-            },
-            Self::GraphSel => StyleDef {
-                off: attr(Reset, Reset, REVERSE),
-                dark: attr(Magenta, Green, NONE),
-                dark_background: attr(Magenta, Green, NONE),
-            },
+            Self::Num => StyleDef::on_screen(PLAIN, NUMBER, BOLD),
+            Self::NumHd => StyleDef::on(PLAIN_REVERSE, NUMBER, BAR, BOLD),
+            Self::NumSel => StyleDef::on(PLAIN_REVERSE, NUMBER, SELECTED, BOLD),
+            Self::Key => StyleDef::on_screen(PLAIN_BOLD, KEY, BOLD),
+            Self::KeyHd => StyleDef::on(PLAIN_BOLD_REVERSE, KEY, BAR, BOLD),
+            Self::Dir => StyleDef::on_screen(PLAIN, DIRECTORY, BOLD),
+            Self::DirSel => StyleDef::on(PLAIN_REVERSE, DIRECTORY, SELECTED, BOLD),
+            Self::Flag => StyleDef::on_screen(PLAIN, FLAG, NONE),
+            Self::FlagSel => StyleDef::on(PLAIN_REVERSE, FLAG, SELECTED, NONE),
+            Self::Graph => StyleDef::on_screen(PLAIN, GRAPH, NONE),
+            Self::GraphSel => StyleDef::on(PLAIN_REVERSE, GRAPH, SELECTED, NONE),
         }
     }
 }
@@ -331,6 +321,7 @@ impl Bg {
                 style @ (Style::Bold
                 | Style::BoldHd
                 | Style::BoxTitle
+                | Style::Frame
                 | Style::Hd
                 | Style::Sel
                 | Style::NumHd
@@ -348,6 +339,7 @@ impl Bg {
                 style @ (Style::Bold
                 | Style::BoldHd
                 | Style::BoxTitle
+                | Style::Frame
                 | Style::Hd
                 | Style::Sel
                 | Style::NumHd
@@ -404,20 +396,20 @@ impl Window {
             return window;
         }
         for row in 0..height {
-            let (left, fill, right) = match row {
-                0 => ('┌', '─', '┐'),
-                _ if row == height - 1 => ('└', '─', '┘'),
-                _ => ('│', ' ', '│'),
+            let (left, fill, right, fill_style) = match row {
+                0 => ('┌', '─', '┐', Style::Frame),
+                _ if row == height - 1 => ('└', '─', '┘', Style::Frame),
+                _ => ('│', ' ', '│', Style::Default),
             };
-            window.text(buffer, row, 0, &left.to_string(), Style::Default);
+            window.text(buffer, row, 0, &left.to_string(), Style::Frame);
             window.text(
                 buffer,
                 row,
                 1,
                 &fill.to_string().repeat((width - 2).into()),
-                Style::Default,
+                fill_style,
             );
-            window.text(buffer, row, width - 1, &right.to_string(), Style::Default);
+            window.text(buffer, row, width - 1, &right.to_string(), Style::Frame);
         }
         window.text(buffer, 0, 3, &format!(" {title} "), Style::BoxTitle);
         window
